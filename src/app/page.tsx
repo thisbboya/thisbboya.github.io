@@ -1,4 +1,8 @@
-import { getProfile, getProjects, getExperience, getAwards, getHeroSlides } from "@/data/content";
+import { getProfile, getProjects, getExperience, getAwards, getHeroSlides, getMoments } from "@/data/content";
+import { Reveal } from "@/components/Reveal";
+import { SectionHeading } from "@/components/SectionHeading";
+import { MomentsSlider } from "@/components/MomentsSlider";
+import { BackToTop } from "@/components/BackToTop";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { CopyEmail } from "@/components/CopyEmail";
 import { OccasionBanner } from "@/components/OccasionBanner";
@@ -14,12 +18,13 @@ const nav = [
 const shadows = ["shadow-hard-orange", "shadow-hard-blue"];
 
 export default async function Home() {
-  const [profile, projects, experience, awards, heroSlides] = await Promise.all([
+  const [profile, projects, experience, awards, heroSlides, moments] = await Promise.all([
     getProfile(),
     getProjects(),
     getExperience(),
     getAwards(),
     getHeroSlides(),
+    getMoments(),
   ]);
   const skills = profile.skills;
   const featured = projects.filter((p) => p.featured);
@@ -50,7 +55,8 @@ export default async function Home() {
         <HeroSlider slides={heroSlides} photo={profile.photo} name={profile.name} />
 
         <section id="work" className="mx-auto max-w-[1280px] scroll-mt-6 px-6 py-12 md:px-8">
-          <h2 className="mb-7 font-display text-[clamp(36px,5vw,56px)] font-black">FEATURED WORK</h2>
+          <Reveal>
+          <SectionHeading number="01" title="FEATURED WORK" subtitle="Things I've built, and who they're for." />
           <div className="grid gap-7 [grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr))]">
             {featured.map((p, i) => (
               <article key={p.slug} className={`flex flex-col gap-4 border-2 border-ink bg-card p-7 ${shadows[i % 2]}`}>
@@ -83,11 +89,24 @@ export default async function Home() {
               </article>
             ))}
           </div>
+          </Reveal>
         </section>
 
-        <section id="journey" className="mx-auto grid max-w-[1280px] scroll-mt-6 gap-10 px-6 py-12 md:grid-cols-2 md:px-8">
+        {moments.length > 0 && (
+          <section id="moments" className="mx-auto max-w-[1280px] scroll-mt-6 px-6 py-12 md:px-8">
+            <Reveal>
+              <SectionHeading number="02" title="MOMENTS" subtitle="Speeches, wins, people and places along the way." />
+              <MomentsSlider moments={moments} />
+            </Reveal>
+          </section>
+        )}
+
+        <section id="journey" className="mx-auto max-w-[1280px] scroll-mt-6 px-6 py-12 md:px-8">
+          <Reveal>
+          <SectionHeading number="03" title="THE JOURNEY" subtitle="Where I've worked, competed and learned." />
+          <div className="grid gap-10 md:grid-cols-2">
           <div>
-            <h2 className="mb-6 font-display text-[clamp(32px,4vw,44px)] font-black">WHAT I&apos;VE DONE</h2>
+            <h3 className="mb-6 font-display text-[clamp(28px,3.5vw,40px)] font-black">WHAT I&apos;VE DONE</h3>
             <ol className="flex flex-col gap-6 border-l-4 border-ink pl-6">
               {experience.map((e) => (
                 <li key={e.organisation + e.role}>
@@ -100,7 +119,7 @@ export default async function Home() {
             </ol>
           </div>
           <div>
-            <h2 className="mb-6 font-display text-[clamp(32px,4vw,44px)] font-black">AWARDS</h2>
+            <h3 className="mb-6 font-display text-[clamp(28px,3.5vw,40px)] font-black">AWARDS</h3>
             <ol className="flex flex-col gap-6 border-l-4 border-blue pl-6">
               {awards.map((a) => (
                 <li key={a.title}>
@@ -117,16 +136,46 @@ export default async function Home() {
               ))}
             </div>
           </div>
+          </div>
+          </Reveal>
         </section>
 
+        {profile.strengths.length > 0 && (
+          <section id="bring" className="mx-auto max-w-[1280px] scroll-mt-6 px-6 py-12 md:px-8">
+            <Reveal>
+              <SectionHeading number="04" title="WHAT I BRING" subtitle="A mix of building, design and stubbornness." />
+              <div className="grid gap-6 [grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr))]">
+                {profile.strengths.map((s, i) => (
+                  <div key={`${s.label}-${i}`} className={`group border-2 border-ink bg-card p-7 transition-transform hover:-translate-y-1 ${shadows[i % 2]}`}>
+                    <span className="font-display text-4xl font-black text-orange">{String(i + 1).padStart(2, "0")}</span>
+                    <h3 className="mt-3 font-display text-xl font-black uppercase group-hover:text-blue">{s.label}</h3>
+                    <p className="mt-2 font-semibold text-soft">{s.desc}</p>
+                  </div>
+                ))}
+              </div>
+            </Reveal>
+          </section>
+        )}
+
         <section id="about" className="mx-auto max-w-[1280px] scroll-mt-6 px-6 py-12 md:px-8">
-          <div className="border-2 border-ink bg-surface p-8 shadow-hard-ink md:p-12">
+          <Reveal>
+          <div className="grid gap-10 border-2 border-ink bg-surface p-8 shadow-hard-ink md:grid-cols-[3fr_2fr] md:p-12">
+            <div>
+            <span className="font-display text-sm font-black tracking-[3px] text-orange">05 —</span>
             <h2 className="mb-4 font-display text-[clamp(32px,4vw,44px)] font-black">MY STORY</h2>
             <p className="max-w-[760px] text-lg leading-relaxed text-soft">{profile.about}</p>
             <a href={profile.resumeUrl} className="mt-6 inline-block border-2 border-ink bg-card px-5 py-3 font-bold no-underline shadow-hard-orange">
               MY LIFE IN PDF →
             </a>
+            </div>
+            {profile.origin && (
+              <div>
+                <h3 className="mb-4 text-xs font-black uppercase tracking-[3px] text-muted">Where it began</h3>
+                <p className="text-xl font-medium leading-snug">{profile.origin}</p>
+              </div>
+            )}
           </div>
+          </Reveal>
         </section>
 
         <section id="contact" className="mx-auto max-w-[1280px] scroll-mt-6 px-6 pb-24 pt-6 md:px-8">
@@ -142,6 +191,9 @@ export default async function Home() {
               </Link>
               <CopyEmail email={profile.email} />
             </div>
+          </div>
+          <div className="mt-12 flex justify-center">
+            <BackToTop />
           </div>
         </section>
       </main>

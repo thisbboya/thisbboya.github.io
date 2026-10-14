@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 // Hero from design Option A: photo panel on the left (fixed),
 // headline card on the right whose message slides from one to the next.
-export type Slide = { title: [string, string, string]; text: string };
+export type Slide = { title: [string, string, string]; text: string; image?: string; credit?: string };
 
 const AUTO_MS = 5000;
 
@@ -14,6 +14,7 @@ export function HeroSlider({ slides, photo, name }: { slides: Slide[]; photo?: s
   const [reduce, setReduce] = useState(false);
   const touchX = useRef<number | null>(null);
   const count = slides.length;
+  const hasPhotos = slides.some((s) => s.image);
   const go = useCallback((n: number) => setIndex(((n % count) + count) % count), [count]);
 
   useEffect(() => {
@@ -59,8 +60,26 @@ export function HeroSlider({ slides, photo, name }: { slides: Slide[]; photo?: s
           touchX.current = null;
         }}
       >
+        {hasPhotos && (
+          <div aria-hidden className="absolute inset-0 overflow-hidden">
+            {slides.map((s, i) =>
+              s.image ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  key={i}
+                  src={s.image}
+                  alt=""
+                  loading={i === 0 ? "eager" : "lazy"}
+                  className={`hero-photo absolute inset-0 h-full w-full object-cover ${i === index ? "is-active" : ""}`}
+                />
+              ) : null
+            )}
+            <div className="absolute inset-0 bg-gradient-to-r from-black/85 via-black/60 to-black/30" />
+          </div>
+        )}
+
         <div
-          className="flex"
+          className="relative flex"
           style={{ transform: `translateX(-${index * 100}%)`, transition: reduce ? "none" : "transform 0.8s cubic-bezier(.7,0,.2,1)" }}
         >
           {slides.map((s, i) => (
@@ -72,14 +91,22 @@ export function HeroSlider({ slides, photo, name }: { slides: Slide[]; photo?: s
               aria-hidden={i !== index}
               className="flex w-full shrink-0 flex-col justify-center gap-7 p-8 md:p-20"
             >
-              {i === 0 ? <h1 className={titleClass}>{renderTitle(s.title)}</h1> : <p className={titleClass}>{renderTitle(s.title)}</p>}
-              <p className="max-w-[480px] text-lg leading-relaxed text-soft">{s.text}</p>
+              {i === 0 ? (
+                <h1 className={`${titleClass} ${s.image ? "text-white" : ""}`}>{renderTitle(s.title, !!s.image)}</h1>
+              ) : (
+                <p className={`${titleClass} ${s.image ? "text-white" : ""}`}>{renderTitle(s.title, !!s.image)}</p>
+              )}
+              <p className={`max-w-[480px] text-lg leading-relaxed ${s.image ? "text-white/85" : "text-soft"}`}>{s.text}</p>
             </div>
           ))}
         </div>
 
+        {slides[index]?.credit && (
+          <p className="absolute right-3 top-2 z-10 text-[10px] text-white/60">{slides[index].credit}</p>
+        )}
+
         {count > 1 && (
-          <div className="flex items-center justify-between gap-4 px-8 pb-6 md:px-20">
+          <div className="relative flex items-center justify-between gap-4 px-8 pb-6 md:px-20">
             <div className="flex gap-2">
               {slides.map((_, i) => (
                 <button
@@ -105,12 +132,12 @@ export function HeroSlider({ slides, photo, name }: { slides: Slide[]; photo?: s
 
 const titleClass = "font-display text-[clamp(44px,7vw,104px)] font-black leading-[0.95] tracking-[-2px]";
 
-function renderTitle([a, b, c]: [string, string, string]) {
+function renderTitle([a, b, c]: [string, string, string], onPhoto: boolean) {
   return (
     <>
       {a}
       <br />
-      <span className="text-blue">{b}</span>
+      <span className={onPhoto ? "text-sky-400" : "text-blue"}>{b}</span>
       <br />
       <span className="inline-block bg-orange px-4 py-1 text-on-orange">{c}</span>
     </>

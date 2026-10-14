@@ -21,7 +21,8 @@ export type Project = {
 
 export type Experience = { organisation: string; role: string; dates: string; description: string };
 export type Award = { date: string; title: string; result: string };
-export type Slide = { title: [string, string, string]; text: string };
+export type Slide = { title: [string, string, string]; text: string; image?: string; credit?: string };
+export type Moment = { title: string; image: string };
 
 export async function getProfile() {
   const p = await reader.singletons.profile.readOrThrow();
@@ -31,6 +32,8 @@ export async function getProfile() {
     fullName: p.fullName,
     intro: p.intro,
     about: p.about,
+    origin: p.origin,
+    strengths: p.strengths.filter((s) => s.label),
     email: p.email,
     photo: p.photo ?? undefined,
     resumeUrl: p.resume ?? "/resume.pdf",
@@ -42,7 +45,20 @@ export async function getProfile() {
 
 export async function getHeroSlides(): Promise<Slide[]> {
   const h = await reader.singletons.hero.read();
-  return (h?.slides ?? []).map((s) => ({ title: [s.line1, s.line2, s.line3], text: s.text }));
+  return (h?.slides ?? []).map((s) => ({
+    title: [s.line1, s.line2, s.line3],
+    text: s.text,
+    image: s.image ?? undefined,
+    credit: s.credit || undefined,
+  }));
+}
+
+export async function getMoments(): Promise<Moment[]> {
+  const all = await reader.collections.moments.all();
+  return all
+    .sort(byOrder)
+    .filter(({ entry: e }) => e.image)
+    .map(({ entry: e }) => ({ title: e.title, image: e.image as string }));
 }
 
 const byOrder = <T extends { entry: { order: number | null } }>(a: T, b: T) => (a.entry.order ?? 99) - (b.entry.order ?? 99);

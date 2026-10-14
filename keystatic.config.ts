@@ -10,7 +10,7 @@ export default config({
     brand: { name: "Sadick's site" },
     navigation: {
       "About me": ["profile", "hero"],
-      "My work": ["projects", "experience", "awards"],
+      "My work": ["projects", "moments", "experience", "awards"],
     },
   },
   singletons: {
@@ -24,6 +24,14 @@ export default config({
         photo: fields.image({ label: "My photo", directory: "public/images/profile", publicPath: "/images/profile/" }),
         intro: fields.text({ label: "One-line intro", multiline: true }),
         about: fields.text({ label: "My story (About section)", multiline: true }),
+        origin: fields.text({ label: "Where it began (a short paragraph beside My story)", multiline: true }),
+        strengths: fields.array(
+          fields.object({
+            label: fields.text({ label: "Strength" }),
+            desc: fields.text({ label: "One line about it" }),
+          }),
+          { label: "What I bring", itemLabel: (p) => p.fields.label.value || "Strength" }
+        ),
         email: fields.text({ label: "Public email" }),
         resume: fields.file({ label: "My résumé (PDF)", directory: "public/files", publicPath: "/files/" }),
         github: fields.url({ label: "GitHub profile link" }),
@@ -45,6 +53,8 @@ export default config({
             line2: fields.text({ label: "Line 2 (blue)" }),
             line3: fields.text({ label: "Line 3 (orange block)" }),
             text: fields.text({ label: "Sentence under it", multiline: true }),
+            image: fields.image({ label: "Background photo", directory: "public/images/hero", publicPath: "/images/hero/" }),
+            credit: fields.text({ label: "Photo credit (only if the photo isn't yours)" }),
           }),
           { label: "Slides", itemLabel: (p) => [p.fields.line1.value, p.fields.line2.value, p.fields.line3.value].join(" ") || "Slide" }
         ),
@@ -80,6 +90,17 @@ export default config({
         whatIDid: fields.text({ label: "What I did", multiline: true }),
         result: fields.text({ label: "The result", multiline: true }),
         learned: fields.text({ label: "What I learned", multiline: true }),
+      },
+    }),
+    moments: collection({
+      label: "Moments (photo slider)",
+      slugField: "title",
+      path: "content/moments/*",
+      format: { data: "yaml" },
+      schema: {
+        title: fields.slug({ name: { label: "Caption", description: "e.g. Last speech as club president" } }),
+        order: fields.integer({ label: "Order (1 = first)", defaultValue: 1 }),
+        image: fields.image({ label: "Photo", directory: "public/images/moments", publicPath: "/images/moments/" }),
       },
     }),
     experience: collection({

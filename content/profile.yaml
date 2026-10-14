@@ -3,6 +3,18 @@ intro: '[A short line: a live record of what you build, break and learn.]'
 about: >-
   [3–4 honest, specific sentences: what you love building, why farmers, one
   small funny truth about yourself, and your 10-year dream.]
+origin: >-
+  [Where it began: the first thing you ever built or fixed, and what it taught
+  you. Two or three sentences.]
+strengths:
+  - label: Builder mindset
+    desc: '[Starting from nothing and shipping anyway.]'
+  - label: Design for everyone
+    desc: '[Making tools people who can''t read can still use.]'
+  - label: Fast learner
+    desc: '[One line in your own words.]'
+  - label: '[Your strength]'
+    desc: '[One line about it.]'
 email: sadickabbeyquaye@gmail.com
 github: https://github.com/[username]
 linkedin: https://www.linkedin.com/in/[username]
