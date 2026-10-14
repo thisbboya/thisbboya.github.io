@@ -157,9 +157,9 @@ export default function Home() {
               SOMETHING, LET&apos;S TALK
             </h2>
             <div className="flex flex-wrap gap-3">
-              <a href={`mailto:${profile.email}`} className="border-2 border-ink bg-ink px-7 py-4 font-bold text-bg no-underline">
-                EMAIL ME
-              </a>
+              <Link href="/contact" className="border-2 border-ink bg-ink px-7 py-4 font-bold text-bg no-underline">
+                SEND A MESSAGE
+              </Link>
               <CopyEmail email={profile.email} />
             </div>
           </div>
