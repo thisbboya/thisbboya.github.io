@@ -34,8 +34,6 @@ export const profile = {
   location: "Ghana",
   headline: ["19, Ghanaian", "& building", "in public"],
   intro: "[A short line: a live record of what you build, break and learn.]",
-  // The hero line "I build ___" cycles through these.
-  rotating: ["for farmers", "offline apps", "in public", "for Ghana", "things that help"],
   // The scrolling band under the hero.
   ticker: ["BUILDING", "LEARNING", "SHIPPING", "MADE IN GHANA", "MORESUMBO", "19 Y/O"],
   about:
@@ -51,6 +49,42 @@ export const profile = {
 
 // Your birthday (month 1–12, day). Set it to turn on the birthday theme; null = off.
 export const birthday: { month: number; day: number } | null = null;
+
+// The opening slider on the homepage. Order = order shown. theme: cream | orange | blue | ink
+export const heroSlides = [
+  {
+    kicker: "AKWAABA · 19 · GHANA",
+    title: ["19, GHANAIAN", "& BUILDING", "IN PUBLIC"],
+    text: "[A short line: a live record of what you build, break and learn.]",
+    cta: { label: "SEE MY WORK →", href: "#work" },
+    theme: "cream" as const,
+    image: "Your photo",
+  },
+  {
+    kicker: "FLAGSHIP PROJECT",
+    title: ["MORESUMBO:", "A FARM APP", "NO READING NEEDED"],
+    text: "Pictures, a Ghanaian voice and short videos so any farmer can use it, even offline.",
+    cta: { label: "READ THE STORY →", href: "/projects/moresumbo" },
+    theme: "orange" as const,
+    image: "Moresumbo screenshot",
+  },
+  {
+    kicker: "WHAT DRIVES ME",
+    title: ["I BUILD FOR", "PEOPLE WHO", "GET LEFT OUT"],
+    text: "[One or two sentences about why you build, and for whom.]",
+    cta: { label: "MY STORY →", href: "#about" },
+    theme: "blue" as const,
+    image: "Photo with farmers / community",
+  },
+  {
+    kicker: "LET'S TALK",
+    title: ["HAVE AN IDEA?", "OPPORTUNITY?", "SAY HI."],
+    text: "I read every message and reply.",
+    cta: { label: "SEND A MESSAGE →", href: "/contact" },
+    theme: "ink" as const,
+    image: "Photo of you building",
+  },
+];
 
 export const projects: Project[] = [
   {

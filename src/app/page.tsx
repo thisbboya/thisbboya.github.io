@@ -1,10 +1,9 @@
-import { profile, projects, experience, skills, awards } from "@/data/content";
+import { profile, projects, experience, skills, awards, heroSlides } from "@/data/content";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { CopyEmail } from "@/components/CopyEmail";
 import { OccasionBanner } from "@/components/OccasionBanner";
 import Link from "next/link";
-import { Intro } from "@/components/Intro";
-import { RotatingWords } from "@/components/RotatingWords";
+import { HeroSlider } from "@/components/HeroSlider";
 import { Ticker } from "@/components/Ticker";
 
 const nav = [
@@ -20,7 +19,6 @@ export default function Home() {
 
   return (
     <div className="border-t-8 border-orange">
-      <Intro name={profile.name} />
       <OccasionBanner />
       <header className="border-b-2 border-ink bg-card">
         <div className="mx-auto flex max-w-[1280px] flex-wrap items-center justify-between gap-3 px-6 py-4 md:px-8">
@@ -42,33 +40,7 @@ export default function Home() {
       </header>
 
       <main>
-        <section className="mx-auto flex max-w-[1280px] flex-wrap gap-6 px-6 py-8 md:px-8">
-          <div className="rise flex flex-[1_1_260px] flex-col items-center gap-5 border-2 border-ink bg-panel p-8">
-            <div className="flex h-60 w-[200px] items-center justify-center border-2 border-ink bg-card font-bold text-muted">
-              [Your photo]
-            </div>
-            <p className="font-display text-[22px] font-black">HEY THERE!</p>
-            <a href="#contact" className="rounded-full border-2 border-ink bg-card px-5 py-3 font-bold no-underline shadow-hard-orange">
-              say hi :)
-            </a>
-          </div>
-          <div
-            className="rise flex min-w-0 flex-[999_1_640px] flex-col justify-center gap-7 border-2 border-ink bg-surface p-8 shadow-hard-blue md:p-20"
-            style={{ animationDelay: "0.1s" }}
-          >
-            <h1 className="font-display text-[clamp(44px,7vw,104px)] font-black leading-[0.95] tracking-[-2px]">
-              {profile.headline[0].toUpperCase()}
-              <br />
-              <span className="text-blue">{profile.headline[1].toUpperCase()}</span>
-              <br />
-              <span className="inline-block bg-orange px-4 py-1 text-on-orange">{profile.headline[2].toUpperCase()}</span>
-            </h1>
-            <p className="font-display text-[clamp(24px,3vw,36px)] font-black">
-              I BUILD <span className="text-orange"><RotatingWords words={profile.rotating.map((w) => w.toUpperCase())} /></span>
-            </p>
-            <p className="max-w-[480px] text-lg leading-relaxed text-soft">{profile.intro}</p>
-          </div>
-        </section>
+        <HeroSlider slides={heroSlides} />
 
         <Ticker items={profile.ticker} />
 
