@@ -30,7 +30,7 @@ export default async function ContactPage() {
             <CopyEmail email={profile.email} />
           </div>
         </div>
-        <ContactForm />
+        <ContactForm look="loud" site="main site" />
       </div>
     </main>
   );

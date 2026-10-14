@@ -178,7 +178,7 @@ export default async function QuietHome() {
         <Reveal>
           <h2 className="serif text-[clamp(32px,4.5vw,48px)] font-semibold leading-tight">If you&apos;re building something, let&apos;s talk.</h2>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
-            <Link href="/contact" className="rounded-full !bg-[var(--q-ink)] px-6 py-3.5 font-bold !text-[var(--q-bg)] transition-opacity hover:opacity-85">
+            <Link href="/quiet/contact" className="rounded-full !bg-[var(--q-ink)] px-6 py-3.5 font-bold !text-[var(--q-bg)] transition-opacity hover:opacity-85">
               Send a message
             </Link>
             <a href={`mailto:${profile.email}`} className="rounded-full border border-[var(--q-line)] px-6 py-3.5 font-bold transition-colors hover:border-[var(--q-accent)]">

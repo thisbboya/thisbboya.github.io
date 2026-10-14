@@ -7,7 +7,7 @@ const links = [
   { href: "/akwaaba#work", label: "Projects" },
   { href: "/akwaaba#journey", label: "Journey" },
   { href: "/akwaaba#gallery", label: "Gallery" },
-  { href: "/akwaaba#contact", label: "Contact" },
+  { href: "/akwaaba/contact", label: "Contact" },
 ];
 
 // Floating pill menu for the Akwaaba design, with the sun/moon switch.

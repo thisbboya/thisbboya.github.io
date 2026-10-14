@@ -211,7 +211,7 @@ export default async function AkwaabaHome() {
                   labels={["Copy email", "Copied!"]}
                   className="min-h-11 rounded-full bg-[#0B6B42] px-6 py-3.5 text-[15px] font-bold text-white transition-opacity hover:opacity-90"
                 />
-                <Link href="/contact" className="min-h-11 rounded-full border-2 border-[#F6F1E7] px-6 py-3 text-[15px] font-bold !text-[#F6F1E7]">
+                <Link href="/akwaaba/contact" className="min-h-11 rounded-full border-2 border-[#F6F1E7] px-6 py-3 text-[15px] font-bold !text-[#F6F1E7]">
                   Send a message
                 </Link>
               </div>

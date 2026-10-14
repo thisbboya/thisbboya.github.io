@@ -7,8 +7,47 @@ import { useState } from "react";
 const ACCESS_KEY = process.env.NEXT_PUBLIC_WEB3FORMS_KEY;
 
 type Status = "idle" | "sending" | "sent" | "error";
+type Look = "loud" | "quiet" | "akwaaba";
 
-export function ContactForm() {
+// Each design gets its own look for the form.
+const looks: Record<Look, { form: string; field: string; label: string; error: string; button: string; done: string; doneTitle: string; again: string; text: { name: string; email: string; message: string; send: string; sending: string; sent: string; again: string } }> = {
+  loud: {
+    form: "flex flex-col gap-5 border-2 border-ink bg-surface p-7 shadow-hard-orange md:p-9",
+    field: "w-full border-2 border-ink bg-card px-4 py-3 text-ink outline-none focus:shadow-hard-sm",
+    label: "text-sm font-bold tracking-[2px]",
+    error: "text-sm font-bold text-orange",
+    button: "self-start border-2 border-ink bg-ink px-7 py-4 font-bold text-bg disabled:opacity-60",
+    done: "border-2 border-ink bg-card p-8 shadow-hard-blue",
+    doneTitle: "font-display text-3xl font-black",
+    again: "mt-5 border-2 border-ink px-5 py-3 font-bold",
+    text: { name: "YOUR NAME", email: "YOUR EMAIL", message: "MESSAGE", send: "SEND MESSAGE →", sending: "SENDING…", sent: "SENT! THANK YOU.", again: "SEND ANOTHER" },
+  },
+  quiet: {
+    form: "flex flex-col gap-5 rounded-[24px] border border-[var(--q-line)] bg-[var(--q-panel)] p-7 md:p-9",
+    field: "w-full rounded-xl border border-[var(--q-line)] bg-[var(--q-bg)] px-4 py-3 text-[var(--q-ink)] outline-none transition-colors focus:border-[var(--q-accent)]",
+    label: "text-sm font-medium text-[var(--q-muted)]",
+    error: "text-sm font-medium text-[#B42318] [[data-theme=dark]_&]:text-[#FDA29B]",
+    button: "self-start rounded-full bg-[var(--q-ink)] px-7 py-3.5 font-bold text-[var(--q-bg)] transition-opacity hover:opacity-85 disabled:opacity-60",
+    done: "rounded-[24px] border border-[var(--q-line)] bg-[var(--q-panel)] p-8",
+    doneTitle: "serif text-3xl font-semibold",
+    again: "mt-5 rounded-full border border-[var(--q-line)] px-5 py-3 font-bold",
+    text: { name: "Your name", email: "Your email", message: "Message", send: "Send message", sending: "Sending…", sent: "Sent. Thank you.", again: "Send another" },
+  },
+  akwaaba: {
+    form: "a-shadow flex flex-col gap-5 rounded-[24px] border-2 border-[var(--a-ink)] bg-[var(--a-card)] p-7 md:p-9",
+    field: "w-full rounded-xl border-2 border-[var(--a-ink)] bg-[var(--a-bg)] px-4 py-3 text-[var(--a-ink)] outline-none focus:shadow-[3px_3px_0_var(--a-green)]",
+    label: "text-sm font-bold uppercase tracking-[2px]",
+    error: "text-sm font-bold text-[#C8102E] [[data-theme=dark]_&]:text-[#FCA5A5]",
+    button: "self-start rounded-full bg-[var(--a-green)] px-7 py-4 font-bold text-[var(--a-on-green)] transition-opacity hover:opacity-90 disabled:opacity-60",
+    done: "a-shadow-gold rounded-[24px] border-2 border-[var(--a-ink)] bg-[var(--a-card)] p-8",
+    doneTitle: "font-display text-3xl font-black uppercase",
+    again: "mt-5 rounded-full border-2 border-[var(--a-ink)] px-5 py-3 font-bold",
+    text: { name: "Your name", email: "Your email", message: "Message", send: "Send message →", sending: "Sending…", sent: "Sent! Medaase.", again: "Send another" },
+  },
+};
+
+export function ContactForm({ look = "loud", site = "portfolio" }: { look?: Look; site?: string }) {
+  const L = looks[look];
   const [status, setStatus] = useState<Status>("idle");
   const [errors, setErrors] = useState<Record<string, string>>({});
 
@@ -39,7 +78,7 @@ export function ContactForm() {
         headers: { "Content-Type": "application/json", Accept: "application/json" },
         body: JSON.stringify({
           access_key: ACCESS_KEY,
-          subject: `New message from ${name} (portfolio)`,
+          subject: `New message from ${name} (${site})`,
           name,
           email,
           message,
@@ -60,50 +99,50 @@ export function ContactForm() {
 
   if (status === "sent") {
     return (
-      <div className="border-2 border-ink bg-card p-8 shadow-hard-blue" role="status">
-        <p className="font-display text-3xl font-black">SENT! THANK YOU.</p>
-        <p className="mt-2 text-soft">I read every message and I&apos;ll reply soon.</p>
-        <button type="button" onClick={() => setStatus("idle")} className="mt-5 border-2 border-ink px-5 py-3 font-bold">
-          SEND ANOTHER
+      <div className={L.done} role="status">
+        <p className={L.doneTitle}>{L.text.sent}</p>
+        <p className="mt-2 opacity-80">I read every message and I&apos;ll reply soon.</p>
+        <button type="button" onClick={() => setStatus("idle")} className={L.again}>
+          {L.text.again}
         </button>
       </div>
     );
   }
 
-  const field = "w-full border-2 border-ink bg-card px-4 py-3 text-ink outline-none focus:shadow-hard-sm";
+  const field = L.field;
 
   return (
-    <form onSubmit={onSubmit} noValidate className="flex flex-col gap-5 border-2 border-ink bg-surface p-7 shadow-hard-orange md:p-9">
+    <form onSubmit={onSubmit} noValidate className={L.form}>
       <input type="checkbox" name="botcheck" className="hidden" tabIndex={-1} autoComplete="off" aria-hidden="true" />
 
       <label className="flex flex-col gap-2">
-        <span className="text-sm font-bold tracking-[2px]">YOUR NAME</span>
+        <span className={L.label}>{L.text.name}</span>
         <input name="name" type="text" autoComplete="name" className={field} aria-invalid={!!errors.name} />
-        {errors.name && <span className="text-sm font-bold text-orange">{errors.name}</span>}
+        {errors.name && <span className={L.error}>{errors.name}</span>}
       </label>
 
       <label className="flex flex-col gap-2">
-        <span className="text-sm font-bold tracking-[2px]">YOUR EMAIL</span>
+        <span className={L.label}>{L.text.email}</span>
         <input name="email" type="email" autoComplete="email" className={field} aria-invalid={!!errors.email} />
-        {errors.email && <span className="text-sm font-bold text-orange">{errors.email}</span>}
+        {errors.email && <span className={L.error}>{errors.email}</span>}
       </label>
 
       <label className="flex flex-col gap-2">
-        <span className="text-sm font-bold tracking-[2px]">MESSAGE</span>
+        <span className={L.label}>{L.text.message}</span>
         <textarea name="message" rows={6} className={field} aria-invalid={!!errors.message} />
-        {errors.message && <span className="text-sm font-bold text-orange">{errors.message}</span>}
+        {errors.message && <span className={L.error}>{errors.message}</span>}
       </label>
 
       <button
         type="submit"
         disabled={status === "sending"}
-        className="self-start border-2 border-ink bg-ink px-7 py-4 font-bold text-bg disabled:opacity-60"
+        className={L.button}
       >
-        {status === "sending" ? "SENDING…" : "SEND MESSAGE →"}
+        {status === "sending" ? L.text.sending : L.text.send}
       </button>
 
       {status === "error" && (
-        <p className="font-bold text-orange" role="alert">
+        <p className={L.error} role="alert">
           {ACCESS_KEY ? "Something went wrong. Please try again, or email me directly." : "The form isn't connected yet. Please email me directly for now."}
         </p>
       )}
