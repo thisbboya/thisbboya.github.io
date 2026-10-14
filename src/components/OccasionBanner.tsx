@@ -2,15 +2,13 @@
 
 import { useEffect, useState } from "react";
 import { getOccasion, type Occasion } from "@/lib/occasions";
-import { birthday } from "@/data/content";
-
 // Shows nothing on normal days. On a special day it appears by itself.
-export function OccasionBanner() {
+export function OccasionBanner({ birthday }: { birthday: { month: number; day: number } | null }) {
   const [occasion, setOccasion] = useState<Occasion | null>(null);
 
   useEffect(() => {
     setOccasion(getOccasion(birthday));
-  }, []);
+  }, [birthday]);
 
   if (!occasion) return null;
 

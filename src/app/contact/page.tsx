@@ -1,15 +1,16 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { profile } from "@/data/content";
+import { getProfile } from "@/data/content";
 import { ContactForm } from "@/components/ContactForm";
 import { CopyEmail } from "@/components/CopyEmail";
 
-export const metadata: Metadata = {
-  title: `Contact · ${profile.name}`,
-  description: `Send ${profile.name} a message.`,
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const profile = await getProfile();
+  return { title: `Contact · ${profile.name}`, description: `Send ${profile.name} a message.` };
+}
 
-export default function ContactPage() {
+export default async function ContactPage() {
+  const profile = await getProfile();
   return (
     <main className="min-h-screen border-t-8 border-orange pb-20">
       <div className="mx-auto grid max-w-[1100px] gap-12 px-6 pt-10 md:grid-cols-[1fr_1.3fr] md:px-8">

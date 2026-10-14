@@ -1,5 +1,8 @@
-// Everything on the site comes from this file.
-// To update the site, change the text here. Items in [brackets] are placeholders.
+// Loads the site's content from the files in /content (edited through /keystatic).
+import { createReader } from "@keystatic/core/reader";
+import keystaticConfig from "../../keystatic.config";
+
+const reader = createReader(process.cwd(), keystaticConfig);
 
 export type Project = {
   slug: string;
@@ -14,93 +17,58 @@ export type Project = {
   story?: { problem: string; whatIDid: string; result: string; learned: string };
 };
 
-export type Experience = {
-  organisation: string;
-  role: string;
-  dates: string;
-  description: string;
-};
+export type Experience = { organisation: string; role: string; dates: string; description: string };
+export type Award = { date: string; title: string; result: string };
+export type Slide = { title: [string, string, string]; text: string };
 
-export type Award = {
-  date: string;
-  title: string;
-  result: string;
-};
+export async function getProfile() {
+  const p = await reader.singletons.profile.readOrThrow();
+  const birthday = p.birthdayMonth && p.birthdayDay ? { month: p.birthdayMonth, day: p.birthdayDay } : null;
+  return {
+    name: p.name,
+    fullName: p.fullName,
+    intro: p.intro,
+    about: p.about,
+    email: p.email,
+    resumeUrl: p.resumeUrl || "/resume.pdf",
+    socials: { github: p.github ?? "", linkedin: p.linkedin ?? "", youtube: p.youtube ?? "" },
+    skills: p.skills,
+    birthday,
+  };
+}
 
-export const profile = {
-  name: "Sadick",
-  fullName: "[Your full name]",
-  age: 19,
-  location: "Ghana",
-  headline: ["19, Ghanaian", "& building", "in public"],
-  intro: "[A short line: a live record of what you build, break and learn.]",
-  about:
-    "[3–4 honest, specific sentences: what you love building, why farmers, one small funny truth about yourself, and your 10-year dream.]",
-  email: "sadickabbeyquaye@gmail.com",
-  resumeUrl: "/resume.pdf",
-  socials: {
-    github: "https://github.com/[username]",
-    linkedin: "https://www.linkedin.com/in/[username]",
-    youtube: "https://www.youtube.com/@[channel]",
-  },
-};
+export async function getHeroSlides(): Promise<Slide[]> {
+  const h = await reader.singletons.hero.read();
+  return (h?.slides ?? []).map((s) => ({ title: [s.line1, s.line2, s.line3], text: s.text }));
+}
 
-// Your birthday (month 1–12, day). Set it to turn on the birthday theme; null = off.
-export const birthday: { month: number; day: number } | null = null;
+const byOrder = <T extends { entry: { order: number | null } }>(a: T, b: T) => (a.entry.order ?? 99) - (b.entry.order ?? 99);
 
-// The headline card on the homepage slides through these. Each title has 3 lines:
-// line 1 black, line 2 blue, line 3 on an orange block.
-export const heroSlides: { title: [string, string, string]; text: string }[] = [
-  { title: ["19, GHANAIAN", "& BUILDING", "IN PUBLIC"], text: "[A short line: a live record of what you build, break and learn.]" },
-  { title: ["MORESUMBO:", "A FARM APP", "NO READING"], text: "Pictures, a Ghanaian voice and short videos so any farmer can use it, even offline." },
-  { title: ["I BUILD FOR", "PEOPLE WHO", "GET LEFT OUT"], text: "[One or two sentences about why you build, and for whom.]" },
-];
+export async function getProjects(): Promise<Project[]> {
+  const all = await reader.collections.projects.all();
+  return all.sort(byOrder).map(({ slug, entry: e }) => {
+    const hasStory = e.problem || e.whatIDid || e.result || e.learned;
+    return {
+      slug,
+      title: e.title,
+      category: e.category,
+      dates: e.dates,
+      summary: e.summary,
+      tags: [...e.tags],
+      featured: e.featured,
+      website: e.website ?? undefined,
+      source: e.source ?? undefined,
+      story: hasStory ? { problem: e.problem, whatIDid: e.whatIDid, result: e.result, learned: e.learned } : undefined,
+    };
+  });
+}
 
-export const projects: Project[] = [
-  {
-    slug: "moresumbo",
-    title: "Moresumbo",
-    category: "App · Agriculture",
-    dates: "[Year] – now",
-    summary:
-      "An offline, picture-first farm app for farmers who can't read, with a Ghanaian voice and short video tutorials.",
-    tags: ["Expo", "React Native", "Offline"],
-    featured: true,
-    story: {
-      problem: "Most farming advice in Ghana is written down. Many farmers can't read it, and many have no mobile data.",
-      whatIDid: "[What you built: pictures instead of words, a Ghanaian voice, short videos, works offline. How you tested it.]",
-      result: "[What changed: how many farmers tried it, what they said, one real story.]",
-      learned: "[One honest lesson.]",
-    },
-  },
-  {
-    slug: "project-two",
-    title: "[Project two]",
-    category: "[Category]",
-    dates: "[Dates]",
-    summary: "[One line: the problem and what you made.]",
-    tags: ["[Tool]", "[Tool]"],
-    featured: true,
-  },
-];
+export async function getExperience(): Promise<Experience[]> {
+  const all = await reader.collections.experience.all();
+  return all.sort(byOrder).map(({ entry: e }) => ({ organisation: e.organisation, role: e.role, dates: e.dates, description: e.description }));
+}
 
-export const experience: Experience[] = [
-  {
-    organisation: "Moresumbo",
-    role: "Founder & developer",
-    dates: "[Year] – now",
-    description: "Designing and building an offline farm app with and for farmers.",
-  },
-  {
-    organisation: "[Club / volunteering / job]",
-    role: "[Your role]",
-    dates: "[Dates]",
-    description: "[One honest, specific line of what you did.]",
-  },
-];
-
-export const skills: string[] = ["React", "Expo", "TypeScript", "Design", "[Skill]", "[Language you speak]"];
-
-export const awards: Award[] = [
-  { date: "[Date]", title: "[Competition or award]", result: "[What you built and the result]" },
-];
+export async function getAwards(): Promise<Award[]> {
+  const all = await reader.collections.awards.all();
+  return all.sort(byOrder).map(({ entry: e }) => ({ date: e.date, title: e.title, result: e.result }));
+}

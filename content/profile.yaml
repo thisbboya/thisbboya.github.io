@@ -1,0 +1,18 @@
+name: Sadick
+fullName: '[Your full name]'
+intro: '[A short line: a live record of what you build, break and learn.]'
+about: '[3–4 honest, specific sentences: what you love building, why farmers, one small funny truth about yourself, and your 10-year dream.]'
+email: sadickabbeyquaye@gmail.com
+resumeUrl: /resume.pdf
+github: https://github.com/[username]
+linkedin: https://www.linkedin.com/in/[username]
+youtube: https://www.youtube.com/@[channel]
+skills:
+  - React
+  - Expo
+  - TypeScript
+  - Design
+  - '[Skill]'
+  - '[Language you speak]'
+birthdayMonth: 0
+birthdayDay: 0

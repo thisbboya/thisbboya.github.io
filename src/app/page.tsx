@@ -1,4 +1,4 @@
-import { profile, projects, experience, skills, awards, heroSlides } from "@/data/content";
+import { getProfile, getProjects, getExperience, getAwards, getHeroSlides } from "@/data/content";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { CopyEmail } from "@/components/CopyEmail";
 import { OccasionBanner } from "@/components/OccasionBanner";
@@ -13,12 +13,20 @@ const nav = [
 
 const shadows = ["shadow-hard-orange", "shadow-hard-blue"];
 
-export default function Home() {
+export default async function Home() {
+  const [profile, projects, experience, awards, heroSlides] = await Promise.all([
+    getProfile(),
+    getProjects(),
+    getExperience(),
+    getAwards(),
+    getHeroSlides(),
+  ]);
+  const skills = profile.skills;
   const featured = projects.filter((p) => p.featured);
 
   return (
     <div className="border-t-8 border-orange">
-      <OccasionBanner />
+      <OccasionBanner birthday={profile.birthday} />
       <header className="border-b-2 border-ink bg-card">
         <div className="mx-auto flex max-w-[1280px] flex-wrap items-center justify-between gap-3 px-6 py-4 md:px-8">
           <a href="#" className="font-display text-[22px] font-black no-underline">

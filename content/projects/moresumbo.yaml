@@ -1,0 +1,16 @@
+title: Moresumbo
+order: 1
+featured: true
+category: App · Agriculture
+dates: '[Year] – now'
+summary: An offline, picture-first farm app for farmers who can't read, with a Ghanaian voice and short video tutorials.
+tags:
+  - Expo
+  - React Native
+  - Offline
+website: null
+source: null
+problem: Most farming advice in Ghana is written down. Many farmers can't read it, and many have no mobile data.
+whatIDid: '[What you built: pictures instead of words, a Ghanaian voice, short videos, works offline. How you tested it.]'
+result: '[What changed: how many farmers tried it, what they said, one real story.]'
+learned: '[One honest lesson.]'
