@@ -23,6 +23,13 @@ export default config({
         fullName: fields.text({ label: "Full name" }),
         photo: fields.image({ label: "My photo", directory: "public/images/profile", publicPath: "/images/profile/" }),
         introVideo: fields.file({ label: "Short looping video beside HEY THERE (optional, .mp4 or .webm, under 3 MB)", directory: "public/videos", publicPath: "/videos/" }),
+        school: fields.text({ label: "School (e.g. PRESEC Legon)", defaultValue: "PRESEC Legon" }),
+        programme: fields.text({ label: "Programme and class (e.g. General Science · Class of 2026)" }),
+        studyNext: fields.text({ label: "What you want to study next (e.g. Computer Science)" }),
+        studyWhy: fields.text({ label: "Why, in one line" }),
+        proof: fields.text({ label: "Proof headline (e.g. 40 farmers tested Moresumbo)" }),
+        proofDetail: fields.text({ label: "Proof detail (where / one result)" }),
+        lastUpdated: fields.text({ label: "Last updated (e.g. October 2026)" }),
         location: fields.text({ label: "Where you're based (shown as 19 · Accra, Ghana · Builder)", defaultValue: "Accra, Ghana" }),
         akwaabaHeadline: fields.object(
           {
@@ -86,6 +93,7 @@ export default config({
         title: fields.slug({ name: { label: "Title" } }),
         order: fields.integer({ label: "Order (1 = first)", defaultValue: 1 }),
         featured: fields.checkbox({ label: "Show on the homepage", defaultValue: true }),
+        flagship: fields.checkbox({ label: "Main project (shown as the big step-by-step case study)", defaultValue: false }),
         category: fields.text({ label: "Category", description: "e.g. App · Agriculture" }),
         dates: fields.text({ label: "Dates", description: "e.g. 2025 – now" }),
         summary: fields.text({ label: "One-line summary", multiline: true }),
@@ -105,6 +113,11 @@ export default config({
         whatIDid: fields.text({ label: "What I did", multiline: true }),
         result: fields.text({ label: "The result", multiline: true }),
         learned: fields.text({ label: "What I learned", multiline: true }),
+        failedFirst: fields.text({ label: "What failed first (your first try and why it didn't work)", multiline: true }),
+        tech: fields.text({ label: "Technical details, one line (e.g. Expo, React Native, on-phone storage)" }),
+        metric: fields.text({ label: "Headline number (e.g. 40 farmers tested it)" }),
+        quote: fields.text({ label: "A short quote from someone who used it", multiline: true }),
+        quoteBy: fields.text({ label: "Who said it (e.g. Maize farmer, Techiman)" }),
       },
     }),
     moments: collection({

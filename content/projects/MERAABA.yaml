@@ -18,3 +18,9 @@ whatIDid: >-
   works offline. How you tested it.]
 result: '[What changed: how many farmers tried it, what they said, one real story.]'
 learned: '[One honest lesson.]'
+flagship: true
+failedFirst: '[Your first try and why it did not work.]'
+tech: Expo, React Native, data stored on the phone so it works offline
+metric: '[N] farmers tested it'
+quote: '[A short quote from a farmer who used it.]'
+quoteBy: '[Farmer, town]'

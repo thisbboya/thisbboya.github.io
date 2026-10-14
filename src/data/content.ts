@@ -15,6 +15,12 @@ export type Project = {
   website?: string;
   source?: string;
   story?: { problem: string; whatIDid: string; result: string; learned: string };
+  flagship: boolean;
+  failedFirst?: string;
+  tech?: string;
+  metric?: string;
+  quote?: string;
+  quoteBy?: string;
   cover?: string;
   video?: string;
   gallery: { image: string; caption: string }[];
@@ -41,6 +47,13 @@ export async function getProfile() {
     name: p.name,
     fullName: p.fullName,
     intro: p.intro,
+    school: p.school || "PRESEC Legon",
+    programme: p.programme,
+    studyNext: p.studyNext,
+    studyWhy: p.studyWhy,
+    proof: p.proof,
+    proofDetail: p.proofDetail,
+    lastUpdated: p.lastUpdated,
     location: p.location || "Accra, Ghana",
     akwaabaHeadline: p.akwaabaHeadline,
     quietHeadline: p.quietHeadline || "Student builder from Ghana.",
@@ -93,6 +106,12 @@ export async function getProjects(): Promise<Project[]> {
       summary: e.summary,
       tags: [...e.tags],
       featured: e.featured,
+      flagship: e.flagship,
+      failedFirst: e.failedFirst || undefined,
+      tech: e.tech || undefined,
+      metric: e.metric || undefined,
+      quote: e.quote || undefined,
+      quoteBy: e.quoteBy || undefined,
       website: e.website ?? undefined,
       source: e.source ?? undefined,
       story: hasStory ? { problem: e.problem, whatIDid: e.whatIDid, result: e.result, learned: e.learned } : undefined,

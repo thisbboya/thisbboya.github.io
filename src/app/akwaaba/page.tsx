@@ -4,6 +4,7 @@ import { getProfile, getProjects, getExperience, getAwards, getMoments } from "@
 import { Reveal } from "@/components/Reveal";
 import { CopyEmail } from "@/components/CopyEmail";
 import { MomentsSlider } from "@/components/MomentsSlider";
+import { pickFlagship, glance, caseSteps } from "@/lib/admissions";
 
 export const revalidate = 86400;
 
@@ -18,9 +19,13 @@ const tints = [
 
 export default async function AkwaabaHome() {
   const [profile, projects, experience, awards, moments] = await Promise.all([getProfile(), getProjects(), getExperience(), getAwards(), getMoments()]);
-  const featured = projects.filter((p) => p.featured);
+  const flagship = pickFlagship(projects);
+  const facts = glance(profile, flagship);
+  const steps = flagship ? caseSteps(flagship) : [];
+  const showCase = steps.length > 0;
+  const featured = projects.filter((p) => p.featured && !(showCase && p.slug === flagship?.slug));
   const h = profile.akwaabaHeadline;
-  const eyebrow = [profile.age, profile.location, "Builder"].filter(Boolean).join(" · ");
+  const eyebrow = [profile.age, profile.school, profile.location].filter(Boolean).join(" · ");
   const journey = [
     ...experience.map((e) => ({ when: e.dates, title: `${e.role} · ${e.organisation}`, text: e.description })),
     ...awards.map((a) => ({ when: a.date, title: a.title, text: a.result })),
@@ -78,11 +83,57 @@ export default async function AkwaabaHome() {
           </div>
         </section>
 
+        {/* Me in 60 seconds */}
+        <section className="mx-auto max-w-[1240px] px-6 pb-12 md:px-8">
+          <div className="grid gap-6 rounded-[24px] bg-[#161412] p-7 text-[#F6F1E7] [grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr))]">
+            {facts.map((f) => (
+              <div key={f.label}>
+                <p className="text-xs font-bold uppercase tracking-[2px] text-[#F2B33D]">{f.label}</p>
+                <p className="mt-1.5 font-display text-[22px] font-extrabold">{f.value}</p>
+                {f.detail && <p className="mt-1 text-[#D6CFC3]">{f.detail}</p>}
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* Case study */}
+        {showCase && flagship && (
+          <section id="case" className="mx-auto max-w-[1240px] scroll-mt-6 px-6 py-10 md:px-8">
+            <Reveal>
+              <h2 className={`${h2} mb-2`}>{flagship.title}, step by step</h2>
+              <p className="mb-7 text-lg text-[var(--a-muted)]">In plain words, with the technical bits underneath.</p>
+              <div className="grid gap-5 [grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr))]">
+                {steps.map((st, i) => (
+                  <div key={st.key} className="a-shadow rounded-[20px] border-2 border-[var(--a-ink)] bg-[var(--a-card)] p-6">
+                    <span className={`font-display text-[32px] font-black ${i % 2 ? "text-[var(--a-gold)]" : "text-[var(--a-green)]"}`}>{String(i + 1).padStart(2, "0")}</span>
+                    <h3 className="mt-1.5 font-display text-xl font-extrabold uppercase">{st.label}</h3>
+                    {st.metric && <p className="mt-1 font-display text-lg font-extrabold text-[var(--a-green)]">{st.metric}</p>}
+                    {st.text && <p className="mt-1 leading-relaxed text-[var(--a-soft)]">{st.text}</p>}
+                    {st.tech && <p className="mt-2 text-sm text-[var(--a-muted)]">Tech: {st.tech}</p>}
+                    {st.quote && (
+                      <p className="mt-3 font-bold">
+                        “{st.quote}”{st.quoteBy && <span className="block text-sm font-medium text-[var(--a-muted)]">— {st.quoteBy}</span>}
+                      </p>
+                    )}
+                  </div>
+                ))}
+              </div>
+              {flagship.video ? (
+                <video src={flagship.video} poster={flagship.cover} controls muted playsInline preload="metadata" className="a-shadow-gold mt-7 w-full rounded-[20px] border-2 border-[var(--a-ink)] bg-black" />
+              ) : flagship.cover ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={flagship.cover} alt={flagship.title} className="a-shadow-gold mt-7 max-h-[520px] w-full rounded-[20px] border-2 border-[var(--a-ink)] object-cover" />
+              ) : null}
+              <Link href={`/akwaaba/projects/${flagship.slug}`} className="mt-6 inline-block font-bold hover:text-[var(--a-green)]">Full project page →</Link>
+            </Reveal>
+          </section>
+        )}
+
         {/* Featured work */}
         <section id="work" className="mx-auto max-w-[1240px] scroll-mt-6 px-6 py-10 md:px-8">
           <Reveal>
             <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
-              <h2 className={h2}>Featured work</h2>
+              <h2 className={h2}>{showCase ? "More work" : "Featured work"}</h2>
               {projects.length > featured.length && (
                 <a href="#all" className="font-bold underline-offset-4 hover:underline">
                   All projects →
@@ -219,7 +270,7 @@ export default async function AkwaabaHome() {
           </div>
           <footer className="flex flex-wrap justify-between gap-4 py-8 text-sm font-bold text-[var(--a-muted)]">
             <span>
-              © {new Date().getFullYear()} {profile.name} · Made in Ghana
+              © {new Date().getFullYear()} {profile.name} · Made in Ghana{profile.lastUpdated ? ` · Last updated ${profile.lastUpdated}` : ""}
               {profile.footerNote && <span className="block font-medium">{profile.footerNote}</span>}
             </span>
             <span className="flex gap-5">

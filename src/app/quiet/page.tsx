@@ -2,16 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { getProfile, getProjects, getExperience, getAwards, getMoments } from "@/data/content";
 import { Reveal } from "@/components/Reveal";
+import { pickFlagship, glance, caseSteps } from "@/lib/admissions";
 
 export const revalidate = 86400;
 
 export const metadata: Metadata = { title: "Sadick · Quiet" };
-
-const cards = [
-  { href: "#work", title: "Projects", text: "Things I've built, and who they're for." },
-  { href: "#journey", title: "Journey", text: "School, awards and milestones." },
-  { href: "#about", title: "About", text: "Who I am beyond code." },
-];
 
 function Label({ children }: { children: string }) {
   return <p className="mb-2 text-[13px] font-medium uppercase tracking-[2px] text-[var(--q-muted)]">{children}</p>;
@@ -20,6 +15,10 @@ function Label({ children }: { children: string }) {
 export default async function QuietHome() {
   const [profile, projects, experience, awards, moments] = await Promise.all([getProfile(), getProjects(), getExperience(), getAwards(), getMoments()]);
   const firstName = profile.name.split(" ")[0];
+  const flagship = pickFlagship(projects);
+  const facts = glance(profile, flagship);
+  const steps = flagship ? caseSteps(flagship) : [];
+  const others = steps.length ? projects.filter((p) => p.slug !== flagship?.slug) : projects;
 
   return (
     <main>
@@ -32,7 +31,7 @@ export default async function QuietHome() {
         <h1 className="serif rise text-[clamp(36px,5vw,56px)] font-semibold leading-[1.1]">{profile.quietHeadline}</h1>
         <p className="text-[19px] leading-[1.7] text-[var(--q-soft)]">
           Hey, I&apos;m <span className="serif italic">{firstName}</span>
-          {profile.age ? `, ${profile.age}` : ""}. {profile.intro}{" "}
+          {profile.age ? `, ${profile.age}` : ""}, at {profile.school}. {profile.intro}{" "}
           {profile.statusBadge && (
             <span className="whitespace-nowrap rounded-full border border-[var(--q-line)] px-2.5 py-0.5 text-sm">{profile.statusBadge}</span>
           )}
@@ -41,32 +40,65 @@ export default async function QuietHome() {
           <a href="#contact" className="rounded-full !bg-[var(--q-ink)] px-6 py-3.5 font-bold !text-[var(--q-bg)] transition-opacity hover:opacity-85">
             Let&apos;s talk
           </a>
-          <Link href="/resume" className="rounded-full border border-[var(--q-line)] px-6 py-3.5 font-bold transition-colors hover:border-[var(--q-accent)]">
+          <Link href={profile.resumeUrl} className="rounded-full border border-[var(--q-line)] px-6 py-3.5 font-bold transition-colors hover:border-[var(--q-accent)]">
             Résumé
           </Link>
         </div>
       </section>
 
-      {/* Three doors */}
-      <section className="mx-auto grid max-w-[1040px] gap-5 px-6 md:px-8 [grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr))]">
-        {cards.map((c) => (
-          <a
-            key={c.title}
-            href={c.href}
-            className="group flex min-h-[200px] flex-col justify-end gap-2.5 rounded-[20px] border border-[var(--q-line)] bg-[var(--q-panel)] p-7 transition-transform hover:-translate-y-1"
-          >
-            <span className="serif text-[26px] font-semibold group-hover:text-[var(--q-accent)]">{c.title} →</span>
-            <span className="text-[var(--q-muted)]">{c.text}</span>
-          </a>
-        ))}
+      {/* Me in 60 seconds */}
+      <section className="mx-auto max-w-[1040px] px-6 md:px-8">
+        <div className="grid overflow-hidden rounded-[20px] border border-[var(--q-line)] [grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr))]">
+          {facts.map((f) => (
+            <div key={f.label} className="border-b border-r border-[var(--q-line)] bg-[var(--q-panel)] p-6">
+              <p className="text-[13px] font-medium uppercase tracking-[2px] text-[var(--q-muted)]">{f.label}</p>
+              <p className="serif mt-2 text-[22px]">{f.value}</p>
+              {f.detail && <p className="mt-1 text-[var(--q-muted)]">{f.detail}</p>}
+            </div>
+          ))}
+        </div>
       </section>
+
+      {/* Case study */}
+      {flagship && steps.length > 0 && (
+        <section id="case" className="mx-auto max-w-[880px] scroll-mt-8 px-6 pt-20 md:px-8">
+          <Reveal>
+            <Label>Case study</Label>
+            <h2 className="serif mb-3 text-[44px] font-semibold">{flagship.title}</h2>
+            <p className="mb-8 text-[19px] leading-[1.7] text-[var(--q-soft)]">{flagship.summary}</p>
+            {flagship.video ? (
+              <video src={flagship.video} poster={flagship.cover} controls muted playsInline preload="metadata" className="w-full rounded-[20px] bg-black" />
+            ) : flagship.cover ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={flagship.cover} alt={flagship.title} className="w-full rounded-[20px] object-cover" />
+            ) : null}
+            <div className="mt-8 flex flex-col border-b border-[var(--q-line)]">
+              {steps.map((st) => (
+                <div key={st.key} className="grid gap-2 border-t border-[var(--q-line)] py-6 md:grid-cols-[180px_1fr]">
+                  <span className="text-[13px] font-medium uppercase tracking-[2px] text-[var(--q-accent)]">{st.label}</span>
+                  <div className="text-[17px] leading-[1.7] text-[var(--q-soft)]">
+                    {st.metric && <p className="serif text-2xl text-[var(--q-ink)]">{st.metric}</p>}
+                    {st.text && <p>{st.text}</p>}
+                    {st.tech && <p className="mt-1 text-[15px] text-[var(--q-muted)]">Technical: {st.tech}</p>}
+                    {st.quote && (
+                      <p className="serif mt-2 text-xl italic text-[var(--q-ink)]">
+                        “{st.quote}”{st.quoteBy && <span className="mt-1 block font-[family-name:var(--font-manrope)] text-sm not-italic text-[var(--q-muted)]">— {st.quoteBy}</span>}
+                      </p>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </Reveal>
+        </section>
+      )}
 
       {/* Selected work */}
       <section id="work" className="mx-auto max-w-[1040px] scroll-mt-8 px-6 py-16 md:px-8">
         <Reveal>
-          <Label>Selected work</Label>
+          <Label>{steps.length ? "Other work" : "Selected work"}</Label>
           <div className="flex flex-col">
-            {projects.map((p) => (
+            {others.map((p) => (
               <Link
                 key={p.slug}
                 href={`/quiet/projects/${p.slug}`}
@@ -190,7 +222,7 @@ export default async function QuietHome() {
             {profile.socials.linkedin && <a className="q-link" href={profile.socials.linkedin} target="_blank" rel="noreferrer">LinkedIn</a>}
           </div>
           <p className="mt-6 text-sm text-[var(--q-muted)]">
-            © {new Date().getFullYear()} {profile.name} · Made in Ghana
+            © {new Date().getFullYear()} {profile.name} · Made in Ghana{profile.lastUpdated ? ` · Last updated ${profile.lastUpdated}` : ""}
             {profile.footerNote && <span className="block">{profile.footerNote}</span>}
           </p>
         </Reveal>
