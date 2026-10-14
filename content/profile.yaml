@@ -16,7 +16,8 @@ strengths:
   - label: '[Your strength]'
     desc: '[One line about it.]'
 email: sadickabbeyquaye@gmail.com
-github: https://github.com/[username]
+resume: /files/resume.pdf
+github: https://github.com/thisbboya
 linkedin: https://www.linkedin.com/in/[username]
 skills:
   - React
