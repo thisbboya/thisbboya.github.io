@@ -38,7 +38,7 @@ export default async function Home() {
     <div className="border-t-8 border-orange">
       <OccasionBanner birthday={profile.birthday} />
       <header className="border-b-2 border-ink bg-card">
-        <div className="mx-auto flex max-w-[1280px] flex-wrap items-center justify-between gap-3 px-6 py-4 md:px-8">
+        <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-4 md:px-6">
           <a href="#" className="font-display text-[22px] font-black no-underline">
             {profile.name.toUpperCase()}™
           </a>

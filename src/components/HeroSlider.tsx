@@ -28,13 +28,13 @@ export function HeroSlider({ slides, photo, video, name, est }: { slides: Slide[
   }, [index, paused, reduce, count, go]);
 
   return (
-    <section className="mx-auto flex max-w-[1280px] flex-wrap gap-6 px-6 py-8 md:px-8">
-      <div className="hero-in-left flex flex-[1_1_260px] flex-col items-center gap-5 border-2 border-ink bg-panel p-8">
+    <section className="flex flex-col gap-6 px-4 py-6 md:flex-row md:px-6 lg:min-h-[calc(100vh-90px)]">
+      <div className="hero-in-left flex flex-col items-center justify-center gap-5 border-2 border-ink bg-panel p-6 md:w-[300px] md:shrink-0">
         {photo ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={photo} alt={name ? `Photo of ${name}` : "My photo"} className="h-60 w-[200px] border-2 border-ink object-cover" />
+          <img src={photo} alt={name ? `Photo of ${name}` : "My photo"} className="aspect-[4/5] w-full max-w-[240px] border-2 border-ink object-cover object-top" />
         ) : (
-          <div className="flex h-60 w-[200px] items-center justify-center border-2 border-ink bg-card font-bold text-muted">[Your photo]</div>
+          <div className="flex aspect-[4/5] w-full max-w-[240px] items-center justify-center border-2 border-ink bg-card font-bold text-muted">[Your photo]</div>
         )}
         <p className="font-display text-[22px] font-black">HEY THERE!</p>
         {video && (
@@ -48,7 +48,7 @@ export function HeroSlider({ slides, photo, video, name, est }: { slides: Slide[
       <div
         aria-roledescription="carousel"
         aria-label="Introduction"
-        className="hero-in-right relative flex min-w-0 flex-[999_1_640px] flex-col justify-center overflow-hidden border-2 border-ink bg-surface shadow-hard-blue"
+        className="hero-in-right relative flex min-h-[520px] min-w-0 flex-1 flex-col justify-center overflow-hidden border-2 border-ink bg-surface shadow-hard-blue"
         onMouseEnter={() => setPaused(true)}
         onMouseLeave={() => setPaused(false)}
         onKeyDown={(e) => {
