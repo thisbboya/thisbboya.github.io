@@ -1,4 +1,18 @@
+import { createElement } from "react";
 import { config, fields, collection, singleton } from "@keystatic/core";
+
+// Small round "S" logo shown at the top of the editor.
+const mark = ({ colorScheme }: { colorScheme: "light" | "dark" }) =>
+  createElement(
+    "svg",
+    { width: 26, height: 26, viewBox: "0 0 26 26", "aria-hidden": true },
+    createElement("rect", { width: 26, height: 26, rx: 7, fill: "#ea580c" }),
+    createElement("text", { x: 13, y: 18.5, textAnchor: "middle", fontSize: 15, fontWeight: 900, fontFamily: "Arial, sans-serif", fill: colorScheme === "dark" ? "#141210" : "#ffffff" }, "S")
+  );
+
+const published = fields.checkbox({ label: "Published", description: "Untick to keep this as a draft that visitors can't see.", defaultValue: true });
+const proof = (what: string) =>
+  fields.url({ label: "Proof link", description: `A link that backs this up (${what}). Admissions readers check, and anything they can verify counts for more.` });
 
 // On your computer edits save straight into the files.
 // On the live site (once the GitHub repo is connected) edits save as commits to GitHub.
@@ -7,10 +21,11 @@ const repo = process.env.NEXT_PUBLIC_KEYSTATIC_GITHUB_REPO;
 export default config({
   storage: repo ? { kind: "github", repo: repo as `${string}/${string}` } : { kind: "local" },
   ui: {
-    brand: { name: "Sadick's site" },
+    brand: { name: "Sadick's site", mark },
     navigation: {
-      "About me": ["profile", "hero"],
-      "My work": ["projects", "moments", "experience", "awards"],
+      "About me": ["profile", "education", "hero"],
+      Evidence: ["projects", "experience", "awards", "certificates", "moments"],
+      "Site settings": ["settings"],
     },
   },
   singletons: {
@@ -63,6 +78,40 @@ export default config({
         footerNote: fields.text({ label: "Line at the very bottom (e.g. Everything here is under construction… including me.)" }),
       },
     }),
+    settings: singleton({
+      label: "Site settings",
+      path: "content/settings",
+      format: { data: "yaml" },
+      schema: {
+        seoTitle: fields.text({ label: "Title in Google and browser tabs", description: "Keep it under 60 characters. e.g. Sadick Abbey Quaye · Agricultural engineering student, Ghana", validation: { length: { max: 70 } } }),
+        seoDescription: fields.text({ label: "Description in Google and link previews", description: "One sentence, under 160 characters.", multiline: true, validation: { length: { max: 170 } } }),
+        hidePlaceholders: fields.checkbox({ label: "Hide unfinished [bracket] text automatically", description: "Recommended. Any text still written like [this] stays hidden, so admissions readers never see a half-finished page.", defaultValue: true }),
+        showEducation: fields.checkbox({ label: "Show the Education section", defaultValue: true }),
+        showHonors: fields.checkbox({ label: "Show Honours (only verified ones appear)", defaultValue: true }),
+        showCertificates: fields.checkbox({ label: "Show Courses & certificates", defaultValue: true }),
+        showMoments: fields.checkbox({ label: "Show Moments photos", defaultValue: true }),
+        showStrengths: fields.checkbox({ label: "Show What I bring", defaultValue: true }),
+      },
+    }),
+    education: singleton({
+      label: "Education",
+      path: "content/education",
+      format: { data: "yaml" },
+      schema: {
+        school: fields.text({ label: "School", defaultValue: "Presbyterian Boys' Secondary School (PRESEC), Legon" }),
+        programme: fields.text({ label: "Programme", description: "e.g. General Science" }),
+        classOf: fields.text({ label: "Class of", description: "e.g. 2025" }),
+        photo: fields.image({ label: "School photo", description: "A photo of you at school or in your school uniform.", directory: "public/images/profile", publicPath: "/images/profile/" }),
+        photoAlt: fields.text({ label: "Describe the photo (for screen readers)", defaultValue: "Sadick in his PRESEC blazer" }),
+        intendedMajor: fields.text({ label: "Intended major", description: "Must match your application exactly." }),
+        highlights: fields.array(fields.text({ label: "Highlight" }), {
+          label: "Highlights",
+          description: "Short, checkable facts from school, e.g. Best Biology Student, Year 1. Leave grades out: they are already in your application.",
+          itemLabel: (p) => p.value || "Highlight",
+        }),
+        gapYear: fields.text({ label: "Gap year, in 2 to 3 sentences", description: "A short summary only. Never paste application essays here: plagiarism checkers can match them to the web.", multiline: true, validation: { length: { max: 500 } } }),
+      },
+    }),
     hero: singleton({
       label: "Homepage slides",
       path: "content/hero",
@@ -89,15 +138,18 @@ export default config({
       path: "content/projects/*",
       format: { data: "yaml" },
       columns: ["title", "dates"],
+      previewUrl: "/projects/{slug}",
       schema: {
         title: fields.slug({ name: { label: "Title" } }),
+        published,
         order: fields.integer({ label: "Order (1 = first)", defaultValue: 1 }),
         featured: fields.checkbox({ label: "Show on the homepage", defaultValue: true }),
         flagship: fields.checkbox({ label: "Main project (shown as the big step-by-step case study)", defaultValue: false }),
         category: fields.text({ label: "Category", description: "e.g. App · Agriculture" }),
         dates: fields.text({ label: "Dates", description: "e.g. 2025 – now" }),
-        summary: fields.text({ label: "One-line summary", multiline: true }),
-        cover: fields.image({ label: "Cover image", directory: "public/images/projects", publicPath: "/images/projects/" }),
+        summary: fields.text({ label: "One-line summary", description: "What it is and who it helps, in one sentence (under 200 characters).", multiline: true, validation: { length: { max: 220 } } }),
+        coverAlt: fields.text({ label: "Describe the cover image (for screen readers)" }),
+        cover: fields.image({ label: "Cover image", description: "Leave empty and add a Website link: a live screenshot of the site is used automatically.", directory: "public/images/projects", publicPath: "/images/projects/" }),
         video: fields.file({ label: "Demo video (optional, .mp4, plays instead of the cover)", directory: "public/videos", publicPath: "/videos/" }),
         gallery: fields.array(
           fields.object({
@@ -129,10 +181,11 @@ export default config({
         title: fields.slug({ name: { label: "Caption", description: "e.g. Last speech as club president" } }),
         order: fields.integer({ label: "Order (1 = first)", defaultValue: 1 }),
         image: fields.image({ label: "Photo", directory: "public/images/moments", publicPath: "/images/moments/" }),
+        published,
       },
     }),
     experience: collection({
-      label: "Experience",
+      label: "Activities & experience",
       slugField: "organisation",
       path: "content/experience/*",
       format: { data: "yaml" },
@@ -141,11 +194,45 @@ export default config({
         order: fields.integer({ label: "Order (1 = first)", defaultValue: 1 }),
         role: fields.text({ label: "Role" }),
         dates: fields.text({ label: "Dates" }),
-        description: fields.text({ label: "What I did", multiline: true }),
+        description: fields.text({ label: "What I did", description: "Start with an action word and include a number you can back up. Must match your Common App activity.", multiline: true, validation: { length: { max: 400 } } }),
+        kind: fields.select({
+          label: "Type",
+          options: [
+            { label: "Research", value: "research" },
+            { label: "Leadership", value: "leadership" },
+            { label: "Community service", value: "service" },
+            { label: "Work / internship", value: "work" },
+            { label: "Founder / project", value: "founder" },
+            { label: "Athletics", value: "athletics" },
+            { label: "Other", value: "other" },
+          ],
+          defaultValue: "other",
+        }),
+        hours: fields.text({ label: "Time commitment", description: "e.g. 8 hrs/week, 40 weeks" }),
+        years: fields.text({ label: "Years / grades", description: "e.g. SHS 2 and 3" }),
+        proofUrl: proof("a news story, the organisation's page, photos"),
+        published,
+      },
+    }),
+    certificates: collection({
+      label: "Courses & certificates",
+      slugField: "title",
+      path: "content/certificates/*",
+      format: { data: "yaml" },
+      columns: ["title", "provider"],
+      schema: {
+        title: fields.slug({ name: { label: "Course name", description: "Exactly as on the certificate." } }),
+        order: fields.integer({ label: "Order (1 = first)", defaultValue: 1 }),
+        provider: fields.text({ label: "Provider", description: "e.g. FAO e-Learning Academy, Esri" }),
+        date: fields.text({ label: "Completed", description: "e.g. March 2026" }),
+        hours: fields.text({ label: "Hours", description: "e.g. 8 hours" }),
+        skills: fields.array(fields.text({ label: "Skill" }), { label: "What it taught", itemLabel: (p) => p.value || "Skill" }),
+        proofUrl: proof("the certificate link or verification page"),
+        published,
       },
     }),
     awards: collection({
-      label: "Awards & competitions",
+      label: "Honours & awards",
       slugField: "title",
       path: "content/awards/*",
       format: { data: "yaml" },
@@ -154,6 +241,25 @@ export default config({
         order: fields.integer({ label: "Order (1 = first)", defaultValue: 1 }),
         date: fields.text({ label: "Date" }),
         result: fields.text({ label: "What I built and the result", multiline: true }),
+        organisation: fields.text({ label: "Who gave it", description: "Exact organisation name, as on the certificate." }),
+        level: fields.select({
+          label: "Level",
+          options: [
+            { label: "International", value: "international" },
+            { label: "Continental", value: "continental" },
+            { label: "National", value: "national" },
+            { label: "Regional", value: "regional" },
+            { label: "School", value: "school" },
+          ],
+          defaultValue: "school",
+        }),
+        proofUrl: proof("the official results page, a certificate photo or a news story"),
+        verified: fields.checkbox({
+          label: "I have proof and the details match my application",
+          description: "Only ticked honours appear on the site. An award readers can't find hurts more than it helps.",
+          defaultValue: false,
+        }),
+        published,
       },
     }),
   },

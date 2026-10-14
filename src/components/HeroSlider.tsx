@@ -34,7 +34,7 @@ export function HeroSlider({ slides, photo, video, name, est }: { slides: Slide[
           // eslint-disable-next-line @next/next/no-img-element
           <img src={photo} alt={name ? `Photo of ${name}` : "My photo"} className="aspect-[4/5] w-full max-w-[240px] border-2 border-ink object-cover object-top" />
         ) : (
-          <div className="flex aspect-[4/5] w-full max-w-[240px] items-center justify-center border-2 border-ink bg-card font-bold text-muted">[Your photo]</div>
+          <div className="flex aspect-[4/5] w-full max-w-[240px] items-center justify-center border-2 border-ink bg-card font-display text-5xl font-black text-muted">{(name ?? "").split(" ").map((w) => w[0]).join("")}</div>
         )}
         <p className="font-display text-[22px] font-black">HEY THERE!</p>
         {video && (

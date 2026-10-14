@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { getProfile, getProjects, getExperience, getAwards, getMoments } from "@/data/content";
+import { getProfile, getProjects, getExperience, getAwards, getMoments, getEducation, getCertificates } from "@/data/content";
+import { EducationSection, CertificatesSection, levelName } from "@/components/Evidence";
 import { Reveal } from "@/components/Reveal";
 import { pickFlagship, glance, caseSteps } from "@/lib/admissions";
 
@@ -13,7 +14,7 @@ function Label({ children }: { children: string }) {
 }
 
 export default async function QuietHome() {
-  const [profile, projects, experience, awards, moments] = await Promise.all([getProfile(), getProjects(), getExperience(), getAwards(), getMoments()]);
+  const [profile, projects, experience, awards, moments, education, certificates] = await Promise.all([getProfile(), getProjects(), getExperience(), getAwards(), getMoments(), getEducation(), getCertificates()]);
   const firstName = profile.name.split(" ")[0];
   const flagship = pickFlagship(projects);
   const facts = glance(profile, flagship);
@@ -148,6 +149,7 @@ export default async function QuietHome() {
                 </div>
                 <div className="text-sm font-medium text-[var(--q-accent)]">{e.role}</div>
                 <p className="mt-2 leading-relaxed text-[var(--q-soft)]">{e.description}</p>
+                {e.proofUrl && <a href={e.proofUrl} target="_blank" rel="noreferrer" className="q-link mt-1 inline-block text-sm text-[var(--q-accent)]">Proof ↗</a>}
               </li>
             ))}
           </ol>
@@ -162,6 +164,8 @@ export default async function QuietHome() {
                   <span className="text-sm text-[var(--q-muted)]">{a.date}</span>
                 </div>
                 <p className="mt-2 leading-relaxed text-[var(--q-soft)]">{a.result}</p>
+                {(a.organisation || a.level) && <p className="mt-1 text-sm text-[var(--q-muted)]">{[levelName(a.level), a.organisation].filter(Boolean).join(" · ")}</p>}
+                {a.proofUrl && <a href={a.proofUrl} target="_blank" rel="noreferrer" className="q-link mt-1 inline-block text-sm text-[var(--q-accent)]">Proof ↗</a>}
               </li>
             ))}
           </ol>
@@ -174,6 +178,9 @@ export default async function QuietHome() {
           )}
         </Reveal>
       </section>
+
+      <EducationSection education={education} look="quiet" />
+      <CertificatesSection certificates={certificates} look="quiet" />
 
       {/* About */}
       <section id="about" className="mx-auto max-w-[1040px] scroll-mt-8 px-6 py-16 md:px-8">

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { getProfile, getProjects, getExperience, getAwards, getMoments } from "@/data/content";
+import { getProfile, getProjects, getExperience, getAwards, getMoments, getEducation, getCertificates } from "@/data/content";
+import { EducationSection, CertificatesSection, levelName } from "@/components/Evidence";
 import { Reveal } from "@/components/Reveal";
 import { CopyEmail } from "@/components/CopyEmail";
 import { MomentsSlider } from "@/components/MomentsSlider";
@@ -18,7 +19,7 @@ const tints = [
 ];
 
 export default async function AkwaabaHome() {
-  const [profile, projects, experience, awards, moments] = await Promise.all([getProfile(), getProjects(), getExperience(), getAwards(), getMoments()]);
+  const [profile, projects, experience, awards, moments, education, certificates] = await Promise.all([getProfile(), getProjects(), getExperience(), getAwards(), getMoments(), getEducation(), getCertificates()]);
   const flagship = pickFlagship(projects);
   const facts = glance(profile, flagship);
   const steps = flagship ? caseSteps(flagship) : [];
@@ -27,8 +28,8 @@ export default async function AkwaabaHome() {
   const h = profile.akwaabaHeadline;
   const eyebrow = [profile.age, profile.school, profile.location].filter(Boolean).join(" · ");
   const journey = [
-    ...experience.map((e) => ({ when: e.dates, title: `${e.role} · ${e.organisation}`, text: e.description })),
-    ...awards.map((a) => ({ when: a.date, title: a.title, text: a.result })),
+    ...experience.map((e) => ({ when: e.dates, title: `${e.role} · ${e.organisation}`, text: e.description, proof: e.proofUrl })),
+    ...awards.map((a) => ({ when: [a.date, levelName(a.level)].filter(Boolean).join(" · "), title: a.title, text: [a.result, a.organisation].filter(Boolean).join(" · "), proof: a.proofUrl })),
   ];
 
   return (
@@ -77,7 +78,7 @@ export default async function AkwaabaHome() {
               />
             ) : (
               <div className="hero-in-right a-shadow-gold flex aspect-[4/5] w-[320px] max-w-full items-center justify-center rounded-[20px] border-2 border-[var(--a-ink)] bg-[var(--a-panel)] font-bold text-[var(--a-muted)]">
-                [Your photo]
+                {profile.name.split(" ").map((w) => w[0]).join("")}
               </div>
             )}
           </div>
@@ -155,7 +156,7 @@ export default async function AkwaabaHome() {
                       // eslint-disable-next-line @next/next/no-img-element
                       <img src={p.cover} alt={p.title} loading="lazy" className="h-[200px] w-full object-cover" />
                     ) : (
-                      <div className={`flex h-[200px] items-center justify-center font-bold ${tint.bg} ${tint.text}`}>[{p.title} image]</div>
+                      <div className={`flex h-[200px] items-center justify-center font-display text-4xl font-black uppercase ${tint.bg} ${tint.text}`}>{p.title}</div>
                     )}
                     <div className="flex flex-col gap-3 border-t-2 border-[var(--a-ink)] p-6">
                       <span className={`text-xs font-bold uppercase tracking-[2px] ${i % 3 === 1 ? "text-[var(--a-gold)]" : "text-[var(--a-green)]"}`}>{p.category}</span>
@@ -193,6 +194,7 @@ export default async function AkwaabaHome() {
                 <span className="font-bold text-[var(--a-green)]">{j.when}</span>
                 <div className="mt-1 font-display text-[22px] font-extrabold">{j.title}</div>
                 <div className="mt-1 text-[var(--a-soft)]">{j.text}</div>
+                {j.proof && <a href={j.proof} target="_blank" rel="noreferrer" className="mt-1 inline-block text-sm font-bold text-[var(--a-green)]">Proof ↗</a>}
               </li>
             ))}
           </ol>
@@ -225,6 +227,9 @@ export default async function AkwaabaHome() {
             </Reveal>
           </section>
         )}
+
+        <EducationSection education={education} look="akwaaba" />
+        <CertificatesSection certificates={certificates} look="akwaaba" />
 
         {/* Story */}
         <section className="mx-auto max-w-[1240px] px-6 py-16 md:px-8">

@@ -1,4 +1,5 @@
-import { getProfile, getProjects, getExperience, getAwards, getHeroSlides, getMoments } from "@/data/content";
+import { getProfile, getProjects, getExperience, getAwards, getHeroSlides, getMoments, getEducation, getCertificates } from "@/data/content";
+import { EducationSection, CertificatesSection, levelName } from "@/components/Evidence";
 import { Reveal } from "@/components/Reveal";
 import { SectionHeading } from "@/components/SectionHeading";
 import { MomentsSlider } from "@/components/MomentsSlider";
@@ -23,13 +24,15 @@ export const revalidate = 86400;
 const shadows = ["shadow-hard-orange", "shadow-hard-blue"];
 
 export default async function Home() {
-  const [profile, projects, experience, awards, heroSlides, moments] = await Promise.all([
+  const [profile, projects, experience, awards, heroSlides, moments, education, certificates] = await Promise.all([
     getProfile(),
     getProjects(),
     getExperience(),
     getAwards(),
     getHeroSlides(),
     getMoments(),
+    getEducation(),
+    getCertificates(),
   ]);
   const skills = profile.skills;
   const fill = (t: string) => t.replaceAll("{age}", profile.age ? String(profile.age) : "");
@@ -94,7 +97,7 @@ export default async function Home() {
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={flagship.cover} alt={flagship.title} className="w-full border-2 border-ink object-cover shadow-hard-orange" />
                 ) : (
-                  <div className="flex aspect-video items-center justify-center border-2 border-ink bg-ink font-bold text-bg shadow-hard-orange">[{flagship.title} demo video]</div>
+                  <div className="flex aspect-video items-center justify-center border-2 border-ink bg-ink font-display text-[clamp(36px,5vw,64px)] font-black text-bg shadow-hard-orange">{flagship.title.toUpperCase()}</div>
                 )}
                 <ol className="flex flex-col gap-5 border-l-4 border-ink pl-6">
                   {steps.map((st, i) => (
@@ -131,7 +134,7 @@ export default async function Home() {
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={p.cover} alt={p.title} loading="lazy" className="h-[220px] w-full border-2 border-ink object-cover" />
                 ) : (
-                  <div className="flex h-[220px] items-center justify-center border-2 border-ink bg-panel font-bold text-muted">[{p.title} image]</div>
+                  <div className="flex h-[220px] items-center justify-center border-2 border-ink bg-panel font-display text-4xl font-black text-ink">{p.title.toUpperCase()}</div>
                 )}
                 <span className="text-xs font-bold tracking-[2px] text-muted">{p.category.toUpperCase()} · {p.dates}</span>
                 <h3 className="font-display text-[30px] font-black">
@@ -181,6 +184,8 @@ export default async function Home() {
                   <div className="font-display text-xl font-black">{e.organisation}</div>
                   <div className="text-sm font-bold text-muted">{e.role}</div>
                   <p className="mt-1 text-soft">{e.description}</p>
+                  {e.hours && <p className="mt-1 text-xs font-bold text-muted">{e.hours}</p>}
+                  {e.proofUrl && <a href={e.proofUrl} target="_blank" rel="noreferrer" className="mt-1 inline-block text-sm font-bold text-orange">Proof ↗</a>}
                 </li>
               ))}
             </ol>
@@ -193,6 +198,8 @@ export default async function Home() {
                   <span className="text-sm font-bold text-blue">{a.date}</span>
                   <div className="font-display text-xl font-black">{a.title}</div>
                   <p className="mt-1 text-soft">{a.result}</p>
+                  {(a.organisation || a.level) && <p className="mt-1 text-xs font-bold tracking-[1px] text-muted">{[levelName(a.level).toUpperCase(), a.organisation].filter(Boolean).join(" · ")}</p>}
+                  {a.proofUrl && <a href={a.proofUrl} target="_blank" rel="noreferrer" className="mt-1 inline-block text-sm font-bold text-blue">Proof ↗</a>}
                 </li>
               ))}
             </ol>
@@ -223,6 +230,9 @@ export default async function Home() {
             </Reveal>
           </section>
         )}
+
+        <EducationSection education={education} look="loud" />
+        <CertificatesSection certificates={certificates} look="loud" />
 
         <section id="about" className="mx-auto max-w-[1280px] scroll-mt-6 px-6 py-12 md:px-8">
           <Reveal>

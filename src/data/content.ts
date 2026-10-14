@@ -4,6 +4,48 @@ import keystaticConfig from "../../keystatic.config";
 
 const reader = createReader(process.cwd(), keystaticConfig);
 
+// ---- Site settings and the "hide unfinished [bracket] text" safety net ----
+
+export async function getSettings() {
+  const s = await reader.singletons.settings.read();
+  return {
+    seoTitle: s?.seoTitle || "",
+    seoDescription: s?.seoDescription || "",
+    hidePlaceholders: s?.hidePlaceholders ?? true,
+    showEducation: s?.showEducation ?? true,
+    showHonors: s?.showHonors ?? true,
+    showCertificates: s?.showCertificates ?? true,
+    showMoments: s?.showMoments ?? true,
+    showStrengths: s?.showStrengths ?? true,
+  };
+}
+
+const BRACKET = /\[[^\]]*\]/;
+// Removes [placeholder] text. A link with a placeholder in it becomes empty.
+function scrubText(v: string) {
+  if (!BRACKET.test(v)) return v;
+  if (/^https?:\/\//.test(v.trim())) return "";
+  const out = v
+    .replace(/\s*\[[^\]]*\]\s*/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .replace(/^[–—\-·,:;.\s]+|[–—\-·,:;\s]+$/g, "");
+  return /[A-Za-z0-9]/.test(out) ? out : "";
+}
+function scrub<T>(value: T, key = ""): T {
+  if (typeof value === "string") return (key === "slug" ? value : scrubText(value)) as T;
+  if (Array.isArray(value)) {
+    return value.map((v) => scrub(v)).filter((v) => v !== "" && v !== undefined) as T;
+  }
+  if (value && typeof value === "object") {
+    return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, scrub(v, k)])) as T;
+  }
+  return value;
+}
+async function clean<T>(value: T): Promise<T> {
+  return (await getSettings()).hidePlaceholders ? scrub(value) : value;
+}
+
 export type Project = {
   slug: string;
   title: string;
@@ -23,12 +65,14 @@ export type Project = {
   quoteBy?: string;
   cover?: string;
   autoPreview: boolean;
+  coverAlt: string;
   video?: string;
   gallery: { image: string; caption: string }[];
 };
 
-export type Experience = { organisation: string; role: string; dates: string; description: string };
-export type Award = { date: string; title: string; result: string };
+export type Experience = { organisation: string; role: string; dates: string; description: string; kind: string; hours: string; years: string; proofUrl?: string };
+export type Award = { date: string; title: string; result: string; organisation: string; level: string; proofUrl?: string };
+export type Certificate = { title: string; provider: string; date: string; hours: string; skills: string[]; proofUrl?: string };
 export type Slide = { title: [string, string, string]; text: string; image?: string; credit?: string };
 export type Moment = { title: string; image: string };
 
@@ -44,7 +88,7 @@ function ageFrom(year: number | null, month: number | null, day: number | null) 
 export async function getProfile() {
   const p = await reader.singletons.profile.readOrThrow();
   const birthday = p.birthdayMonth && p.birthdayDay ? { month: p.birthdayMonth, day: p.birthdayDay } : null;
-  return {
+  const profile = await clean({
     name: p.name,
     fullName: p.fullName,
     intro: p.intro,
@@ -72,24 +116,27 @@ export async function getProfile() {
     socials: { github: p.github ?? "", linkedin: p.linkedin ?? "" },
     skills: p.skills,
     birthday,
-  };
+  });
+  const settings = await getSettings();
+  return { ...profile, strengths: settings.showStrengths ? profile.strengths.filter((x) => x.label) : [] };
 }
 
 export async function getHeroSlides(): Promise<Slide[]> {
   const h = await reader.singletons.hero.read();
-  return (h?.slides ?? []).map((s) => ({
+  return clean((h?.slides ?? []).map((s) => ({
     title: [s.line1, s.line2, s.line3],
     text: s.text,
     image: s.image ?? undefined,
     credit: s.credit || undefined,
-  }));
+  })));
 }
 
 export async function getMoments(): Promise<Moment[]> {
+  if (!(await getSettings()).showMoments) return [];
   const all = await reader.collections.moments.all();
   return all
     .sort(byOrder)
-    .filter(({ entry: e }) => e.image)
+    .filter(({ entry: e }) => e.image && e.published)
     .map(({ entry: e }) => ({ title: e.title, image: e.image as string }));
 }
 
@@ -112,7 +159,7 @@ async function sitePreview(url?: string) {
 
 export async function getProjects(): Promise<Project[]> {
   const all = await reader.collections.projects.all();
-  const list = all.sort(byOrder).map(({ slug, entry: e }) => {
+  const list = all.sort(byOrder).filter(({ entry: e }) => e.published).map(({ slug, entry: e }) => {
     const hasStory = e.problem || e.whatIDid || e.result || e.learned;
     return {
       slug,
@@ -132,14 +179,16 @@ export async function getProjects(): Promise<Project[]> {
       source: e.source ?? undefined,
       story: hasStory ? { problem: e.problem, whatIDid: e.whatIDid, result: e.result, learned: e.learned } : undefined,
       cover: e.cover ?? undefined,
+      coverAlt: e.coverAlt || e.title,
       autoPreview: false,
       video: e.video ?? undefined,
       gallery: e.gallery.filter((g) => g.image).map((g) => ({ image: g.image as string, caption: g.caption })),
     };
   });
   // No cover uploaded but there's a website link: use a live screenshot of the site.
+  const cleaned = (await clean(list)).filter((p) => p.title);
   return Promise.all(
-    list.map(async (p) => {
+    cleaned.map(async (p) => {
       if (p.cover || !p.website) return p;
       const shot = await sitePreview(p.website);
       return shot ? { ...p, cover: shot, autoPreview: true } : p;
@@ -149,10 +198,57 @@ export async function getProjects(): Promise<Project[]> {
 
 export async function getExperience(): Promise<Experience[]> {
   const all = await reader.collections.experience.all();
-  return all.sort(byOrder).map(({ entry: e }) => ({ organisation: e.organisation, role: e.role, dates: e.dates, description: e.description }));
+  const list = all
+    .sort(byOrder)
+    .filter(({ entry: e }) => e.published)
+    .map(({ entry: e }) => ({
+      organisation: e.organisation,
+      role: e.role,
+      dates: e.dates,
+      description: e.description,
+      kind: e.kind,
+      hours: e.hours,
+      years: e.years,
+      proofUrl: e.proofUrl || undefined,
+    }));
+  return (await clean(list)).filter((x) => x.organisation);
 }
 
 export async function getAwards(): Promise<Award[]> {
   const all = await reader.collections.awards.all();
-  return all.sort(byOrder).map(({ entry: e }) => ({ date: e.date, title: e.title, result: e.result }));
+  const settings = await getSettings();
+  if (!settings.showHonors) return [];
+  // Only honours marked as verified (with proof) are ever shown.
+  const list = all
+    .sort(byOrder)
+    .filter(({ entry: e }) => e.published && e.verified)
+    .map(({ entry: e }) => ({ date: e.date, title: e.title, result: e.result, organisation: e.organisation, level: e.level, proofUrl: e.proofUrl || undefined }));
+  return (await clean(list)).filter((x) => x.title);
+}
+
+export async function getCertificates(): Promise<Certificate[]> {
+  if (!(await getSettings()).showCertificates) return [];
+  const all = await reader.collections.certificates.all();
+  const list = all
+    .sort(byOrder)
+    .filter(({ entry: e }) => e.published)
+    .map(({ entry: e }) => ({ title: e.title, provider: e.provider, date: e.date, hours: e.hours, skills: [...e.skills], proofUrl: e.proofUrl || undefined }));
+  return (await clean(list)).filter((x) => x.title);
+}
+
+export async function getEducation() {
+  if (!(await getSettings()).showEducation) return null;
+  const e = await reader.singletons.education.read();
+  if (!e) return null;
+  const ed = await clean({
+    school: e.school,
+    programme: e.programme,
+    classOf: e.classOf,
+    photo: e.photo ?? undefined,
+    photoAlt: e.photoAlt,
+    intendedMajor: e.intendedMajor,
+    highlights: [...e.highlights],
+    gapYear: e.gapYear,
+  });
+  return ed.school ? ed : null;
 }

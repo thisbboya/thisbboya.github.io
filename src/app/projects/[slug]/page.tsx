@@ -53,7 +53,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
           // eslint-disable-next-line @next/next/no-img-element
           <img src={project.cover} alt={project.title} className="mt-10 max-h-[480px] w-full border-2 border-ink object-cover shadow-hard-orange" />
         ) : (
-          <div className="mt-10 flex h-[360px] items-center justify-center border-2 border-ink bg-panel font-bold text-muted shadow-hard-orange">[{project.title} cover image]</div>
+          null
         )}
 
         {project.story && (

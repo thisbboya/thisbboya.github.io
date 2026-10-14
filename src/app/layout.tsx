@@ -2,21 +2,22 @@ import type { Metadata } from "next";
 import { Archivo, DM_Sans } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
-import { getProfile } from "@/data/content";
+import { getProfile, getSettings } from "@/data/content";
 import { siteUrl } from "@/lib/site";
 
 const archivo = Archivo({ subsets: ["latin"], weight: ["800", "900"], variable: "--font-archivo" });
 const dmSans = DM_Sans({ subsets: ["latin"], weight: ["400", "500", "700"], variable: "--font-dm-sans" });
 
 export async function generateMetadata(): Promise<Metadata> {
-  const profile = await getProfile();
-  const title = `${profile.name} · Building in public from Ghana`;
+  const [profile, settings] = await Promise.all([getProfile(), getSettings()]);
+  const title = settings.seoTitle || `${profile.name} · Building in public from Ghana`;
+  const description = settings.seoDescription || profile.intro;
   return {
     metadataBase: new URL(siteUrl),
     title,
-    description: profile.intro,
-    openGraph: { title, description: profile.intro, type: "website", siteName: profile.name },
-    twitter: { card: "summary_large_image", title, description: profile.intro },
+    description,
+    openGraph: { title, description, type: "website", siteName: profile.name },
+    twitter: { card: "summary_large_image", title, description },
   };
 }
 
