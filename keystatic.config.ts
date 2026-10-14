@@ -23,6 +23,8 @@ export default config({
         fullName: fields.text({ label: "Full name" }),
         photo: fields.image({ label: "My photo", directory: "public/images/profile", publicPath: "/images/profile/" }),
         introVideo: fields.file({ label: "Short looping video beside HEY THERE (optional, .mp4 or .webm, under 3 MB)", directory: "public/videos", publicPath: "/videos/" }),
+        quietHeadline: fields.text({ label: "Quiet design: big headline", defaultValue: "Student builder from Ghana." }),
+        statusBadge: fields.text({ label: "Quiet design: small badge (e.g. Applying to college, 2027)" }),
         intro: fields.text({ label: "One-line intro", multiline: true }),
         about: fields.text({ label: "My story (About section)", multiline: true }),
         origin: fields.text({ label: "Where it began (a short paragraph beside My story)", multiline: true }),

@@ -41,6 +41,8 @@ export async function getProfile() {
     name: p.name,
     fullName: p.fullName,
     intro: p.intro,
+    quietHeadline: p.quietHeadline || "Student builder from Ghana.",
+    statusBadge: p.statusBadge,
     about: p.about,
     origin: p.origin,
     strengths: p.strengths.filter((s) => s.label),

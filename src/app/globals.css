@@ -95,3 +95,29 @@ body {
   .reveal { opacity: 1; transform: none; }
   * { transition: none !important; }
 }
+
+/* ---- Design C: "Quiet" (/quiet) ---- */
+.quiet {
+  --q-bg: #ffffff;
+  --q-ink: #1f2933;
+  --q-soft: #3e4c59;
+  --q-muted: #52606d;
+  --q-line: #e4e7eb;
+  --q-panel: #f5f7fa;
+  --q-accent: #0f766e;
+  background: var(--q-bg);
+  color: var(--q-ink);
+  font-family: var(--font-manrope), system-ui, sans-serif;
+}
+[data-theme="dark"] .quiet {
+  --q-bg: #111827;
+  --q-ink: #f3f4f6;
+  --q-soft: #d1d5db;
+  --q-muted: #9ca3af;
+  --q-line: #2d3748;
+  --q-panel: #1a2230;
+  --q-accent: #5eead4;
+}
+.quiet .serif { font-family: var(--font-fraunces), Georgia, serif; }
+.quiet a { color: inherit; text-decoration: none; }
+.quiet a.q-link:hover, .quiet .q-row:hover .serif { color: var(--q-accent); }
