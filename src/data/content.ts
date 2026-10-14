@@ -38,7 +38,7 @@ export const profile = {
   ticker: ["BUILDING", "LEARNING", "SHIPPING", "MADE IN GHANA", "MORESUMBO", "19 Y/O"],
   about:
     "[3–4 honest, specific sentences: what you love building, why farmers, one small funny truth about yourself, and your 10-year dream.]",
-  email: "[your email]",
+  email: "sadickabbeyquaye@gmail.com",
   resumeUrl: "/resume.pdf",
   socials: {
     github: "https://github.com/[username]",
