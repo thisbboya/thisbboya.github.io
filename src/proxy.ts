@@ -1,13 +1,16 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
-// One codebase, two websites. The site with SITE_DESIGN=quiet set on Vercel
-// shows the Quiet design (/quiet) as its homepage and project pages.
+// One codebase, several websites. A site with SITE_DESIGN set on Vercel
+// (quiet or akwaaba) shows that design as its homepage and project pages.
+const designs = ["quiet", "akwaaba"];
+
 export function proxy(request: NextRequest) {
-  if (process.env.SITE_DESIGN !== "quiet") return NextResponse.next();
+  const design = process.env.SITE_DESIGN ?? "";
+  if (!designs.includes(design)) return NextResponse.next();
   const { pathname } = request.nextUrl;
   const url = request.nextUrl.clone();
-  url.pathname = pathname === "/" ? "/quiet" : `/quiet${pathname}`;
+  url.pathname = pathname === "/" ? `/${design}` : `/${design}${pathname}`;
   return NextResponse.rewrite(url);
 }
 

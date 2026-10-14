@@ -23,6 +23,16 @@ export default config({
         fullName: fields.text({ label: "Full name" }),
         photo: fields.image({ label: "My photo", directory: "public/images/profile", publicPath: "/images/profile/" }),
         introVideo: fields.file({ label: "Short looping video beside HEY THERE (optional, .mp4 or .webm, under 3 MB)", directory: "public/videos", publicPath: "/videos/" }),
+        location: fields.text({ label: "Where you're based (shown as 19 · Accra, Ghana · Builder)", defaultValue: "Accra, Ghana" }),
+        akwaabaHeadline: fields.object(
+          {
+            line1: fields.text({ label: "Line 1", defaultValue: "I build tools" }),
+            line2: fields.text({ label: "Line 2", defaultValue: "for people" }),
+            highlight: fields.text({ label: "Highlighted line (green block)", defaultValue: "the internet" }),
+            line4: fields.text({ label: "Last line", defaultValue: "forgot." }),
+          },
+          { label: "Akwaaba design: big headline" }
+        ),
         quietHeadline: fields.text({ label: "Quiet design: big headline", defaultValue: "Student builder from Ghana." }),
         statusBadge: fields.text({ label: "Quiet design: small badge (e.g. Applying to college, 2027)" }),
         intro: fields.text({ label: "One-line intro", multiline: true }),

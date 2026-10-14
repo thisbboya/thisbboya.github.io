@@ -41,6 +41,8 @@ export async function getProfile() {
     name: p.name,
     fullName: p.fullName,
     intro: p.intro,
+    location: p.location || "Accra, Ghana",
+    akwaabaHeadline: p.akwaabaHeadline,
     quietHeadline: p.quietHeadline || "Student builder from Ghana.",
     statusBadge: p.statusBadge,
     about: p.about,

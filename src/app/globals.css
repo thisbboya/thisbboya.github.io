@@ -121,3 +121,38 @@ body {
 .quiet .serif { font-family: var(--font-fraunces), Georgia, serif; }
 .quiet a { color: inherit; text-decoration: none; }
 .quiet a.q-link:hover, .quiet .q-row:hover .serif { color: var(--q-accent); }
+
+/* ---- Akwaaba design (/akwaaba) ---- */
+.akwaaba {
+  --a-bg: #f6f1e7;
+  --a-ink: #161412;
+  --a-soft: #3a352e;
+  --a-muted: #5a544b;
+  --a-card: #ffffff;
+  --a-panel: #e9e1d2;
+  --a-line: #e4dccb;
+  --a-green: #0b6b42;
+  --a-gold: #d98e04;
+  --a-on-green: #ffffff;
+  background: var(--a-bg);
+  color: var(--a-ink);
+}
+[data-theme="dark"] .akwaaba {
+  --a-bg: #141210;
+  --a-ink: #f6f1e7;
+  --a-soft: #d6cfc3;
+  --a-muted: #a39c90;
+  --a-card: #1e1b17;
+  --a-panel: #2a2620;
+  --a-line: #3a352e;
+  --a-green: #4ade80;
+  --a-gold: #f2b33d;
+  --a-on-green: #141210;
+}
+.akwaaba a { color: inherit; text-decoration: none; }
+.akwaaba .a-shadow { box-shadow: 6px 6px 0 var(--a-ink); }
+.akwaaba .a-shadow-sm { box-shadow: 4px 4px 0 var(--a-ink); }
+.akwaaba .a-shadow-gold { box-shadow: 10px 10px 0 var(--a-gold); }
+.akwaaba .a-lift { transition: transform 0.15s ease, box-shadow 0.15s ease; }
+.akwaaba .a-lift:hover { transform: translate(-2px, -2px); box-shadow: 8px 8px 0 var(--a-ink); }
+.akwaaba .a-lift:active { transform: translate(4px, 4px); box-shadow: none; }
