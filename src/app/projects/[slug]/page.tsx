@@ -47,9 +47,12 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
           ))}
         </div>
 
-        <div className="mt-10 flex h-[360px] items-center justify-center border-2 border-ink bg-panel font-bold text-muted shadow-hard-orange">
-          [{project.title} cover image]
-        </div>
+        {project.cover ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={project.cover} alt={project.title} className="mt-10 max-h-[480px] w-full border-2 border-ink object-cover shadow-hard-orange" />
+        ) : (
+          <div className="mt-10 flex h-[360px] items-center justify-center border-2 border-ink bg-panel font-bold text-muted shadow-hard-orange">[{project.title} cover image]</div>
+        )}
 
         {project.story && (
           <div className="mt-14 grid gap-6 md:grid-cols-2">
@@ -60,6 +63,21 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
               </section>
             ))}
           </div>
+        )}
+
+        {project.gallery.length > 0 && (
+          <section className="mt-14">
+            <h2 className="font-display text-3xl font-black">GALLERY</h2>
+            <div className="mt-6 grid gap-6 [grid-template-columns:repeat(auto-fill,minmax(min(280px,100%),1fr))]">
+              {project.gallery.map((g, gi) => (
+                <figure key={gi} className="border-2 border-ink bg-card">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={g.image} alt={g.caption || `${project.title} photo ${gi + 1}`} loading="lazy" className="aspect-[4/3] w-full object-cover" />
+                  {g.caption && <figcaption className="border-t-2 border-ink p-3 text-sm font-bold">{g.caption}</figcaption>}
+                </figure>
+              ))}
+            </div>
+          </section>
         )}
 
         <div className="mt-12 flex flex-wrap gap-3">

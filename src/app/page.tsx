@@ -47,16 +47,19 @@ export default async function Home() {
       </header>
 
       <main>
-        <HeroSlider slides={heroSlides} />
+        <HeroSlider slides={heroSlides} photo={profile.photo} name={profile.name} />
 
         <section id="work" className="mx-auto max-w-[1280px] scroll-mt-6 px-6 py-12 md:px-8">
           <h2 className="mb-7 font-display text-[clamp(36px,5vw,56px)] font-black">FEATURED WORK</h2>
           <div className="grid gap-7 [grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr))]">
             {featured.map((p, i) => (
               <article key={p.slug} className={`flex flex-col gap-4 border-2 border-ink bg-card p-7 ${shadows[i % 2]}`}>
-                <div className="flex h-[220px] items-center justify-center border-2 border-ink bg-panel font-bold text-muted">
-                  [{p.title} image]
-                </div>
+                {p.cover ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={p.cover} alt={p.title} loading="lazy" className="h-[220px] w-full border-2 border-ink object-cover" />
+                ) : (
+                  <div className="flex h-[220px] items-center justify-center border-2 border-ink bg-panel font-bold text-muted">[{p.title} image]</div>
+                )}
                 <span className="text-xs font-bold tracking-[2px] text-muted">{p.category.toUpperCase()} · {p.dates}</span>
                 <h3 className="font-display text-[30px] font-black">
                   <Link href={`/projects/${p.slug}`} className="no-underline hover:text-orange">

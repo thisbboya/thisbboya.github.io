@@ -8,7 +8,7 @@ export type Slide = { title: [string, string, string]; text: string };
 
 const AUTO_MS = 5000;
 
-export function HeroSlider({ slides }: { slides: Slide[] }) {
+export function HeroSlider({ slides, photo, name }: { slides: Slide[]; photo?: string; name?: string }) {
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
   const [reduce, setReduce] = useState(false);
@@ -29,7 +29,12 @@ export function HeroSlider({ slides }: { slides: Slide[] }) {
   return (
     <section className="mx-auto flex max-w-[1280px] flex-wrap gap-6 px-6 py-8 md:px-8">
       <div className="hero-in-left flex flex-[1_1_260px] flex-col items-center gap-5 border-2 border-ink bg-panel p-8">
-        <div className="flex h-60 w-[200px] items-center justify-center border-2 border-ink bg-card font-bold text-muted">[Your photo]</div>
+        {photo ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={photo} alt={name ? `Photo of ${name}` : "My photo"} className="h-60 w-[200px] border-2 border-ink object-cover" />
+        ) : (
+          <div className="flex h-60 w-[200px] items-center justify-center border-2 border-ink bg-card font-bold text-muted">[Your photo]</div>
+        )}
         <p className="font-display text-[22px] font-black">HEY THERE!</p>
         <a href="/contact" className="rounded-full border-2 border-ink bg-card px-5 py-3 font-bold no-underline shadow-hard-orange">
           say hi :)

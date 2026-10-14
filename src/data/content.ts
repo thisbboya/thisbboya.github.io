@@ -15,6 +15,8 @@ export type Project = {
   website?: string;
   source?: string;
   story?: { problem: string; whatIDid: string; result: string; learned: string };
+  cover?: string;
+  gallery: { image: string; caption: string }[];
 };
 
 export type Experience = { organisation: string; role: string; dates: string; description: string };
@@ -30,7 +32,8 @@ export async function getProfile() {
     intro: p.intro,
     about: p.about,
     email: p.email,
-    resumeUrl: p.resumeUrl || "/resume.pdf",
+    photo: p.photo ?? undefined,
+    resumeUrl: p.resume ?? "/resume.pdf",
     socials: { github: p.github ?? "", linkedin: p.linkedin ?? "", youtube: p.youtube ?? "" },
     skills: p.skills,
     birthday,
@@ -59,6 +62,8 @@ export async function getProjects(): Promise<Project[]> {
       website: e.website ?? undefined,
       source: e.source ?? undefined,
       story: hasStory ? { problem: e.problem, whatIDid: e.whatIDid, result: e.result, learned: e.learned } : undefined,
+      cover: e.cover ?? undefined,
+      gallery: e.gallery.filter((g) => g.image).map((g) => ({ image: g.image as string, caption: g.caption })),
     };
   });
 }

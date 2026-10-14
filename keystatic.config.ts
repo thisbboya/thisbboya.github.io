@@ -21,10 +21,11 @@ export default config({
       schema: {
         name: fields.text({ label: "Name shown on the site", validation: { isRequired: true } }),
         fullName: fields.text({ label: "Full name" }),
+        photo: fields.image({ label: "My photo", directory: "public/images/profile", publicPath: "/images/profile/" }),
         intro: fields.text({ label: "One-line intro", multiline: true }),
         about: fields.text({ label: "My story (About section)", multiline: true }),
         email: fields.text({ label: "Public email" }),
-        resumeUrl: fields.text({ label: "Résumé link", description: "Put your PDF in the public folder as resume.pdf, then use /resume.pdf" }),
+        resume: fields.file({ label: "My résumé (PDF)", directory: "public/files", publicPath: "/files/" }),
         github: fields.url({ label: "GitHub profile link" }),
         linkedin: fields.url({ label: "LinkedIn profile link" }),
         youtube: fields.url({ label: "YouTube channel link" }),
@@ -64,6 +65,14 @@ export default config({
         category: fields.text({ label: "Category", description: "e.g. App · Agriculture" }),
         dates: fields.text({ label: "Dates", description: "e.g. 2025 – now" }),
         summary: fields.text({ label: "One-line summary", multiline: true }),
+        cover: fields.image({ label: "Cover image", directory: "public/images/projects", publicPath: "/images/projects/" }),
+        gallery: fields.array(
+          fields.object({
+            image: fields.image({ label: "Photo", directory: "public/images/projects", publicPath: "/images/projects/" }),
+            caption: fields.text({ label: "Caption" }),
+          }),
+          { label: "Photo gallery", itemLabel: (p) => p.fields.caption.value || "Photo" }
+        ),
         tags: fields.array(fields.text({ label: "Tag" }), { label: "Tags", itemLabel: (p) => p.value || "Tag" }),
         website: fields.url({ label: "Website link (optional)" }),
         source: fields.url({ label: "Source code link (optional)" }),
