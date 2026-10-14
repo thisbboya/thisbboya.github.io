@@ -1,0 +1,12 @@
+title: KLAUSUM
+order: 1
+featured: true
+category: Study.Website
+dates: 2024- now
+summary: Adaptive and gamified study web app for young curious children
+tags:
+  - CSS
+  - HTML
+  - TAILWIND
+  - NODE.JS
+website: https://klausum.vercel.app/
