@@ -34,6 +34,10 @@ export const profile = {
   location: "Ghana",
   headline: ["19, Ghanaian", "& building", "in public"],
   intro: "[A short line: a live record of what you build, break and learn.]",
+  // The hero line "I build ___" cycles through these.
+  rotating: ["for farmers", "offline apps", "in public", "for Ghana", "things that help"],
+  // The scrolling band under the hero.
+  ticker: ["BUILDING", "LEARNING", "SHIPPING", "MADE IN GHANA", "MORESUMBO", "19 Y/O"],
   about:
     "[3–4 honest, specific sentences: what you love building, why farmers, one small funny truth about yourself, and your 10-year dream.]",
   email: "[your email]",

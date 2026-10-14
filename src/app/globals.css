@@ -63,6 +63,32 @@ body {
   background: repeating-linear-gradient(90deg, #ce1126 0 36px, #fcd116 36px 72px, #006b3f 72px 108px, #141210 108px 118px, #fcd116 118px 130px);
 }
 
+/* Opening reveal */
+.intro { position: fixed; inset: 0; z-index: 100; cursor: pointer; }
+.intro-panel { position: absolute; inset: 0; transform: translateY(100%); animation: panel-up 0.55s cubic-bezier(.7,0,.2,1) forwards; }
+.intro-panel-1 { background: var(--orange); animation-delay: 0s; }
+.intro-panel-2 { background: var(--blue); animation-delay: 0.12s; }
+.intro-panel-3 { background: #141210; color: #f4ede0; animation-delay: 0.24s; display: flex; align-items: center; justify-content: center; }
+.intro-text { text-align: center; opacity: 0; animation: fade-in 0.4s ease 0.6s forwards; }
+.intro-leave .intro-panel { animation: panel-out 0.7s cubic-bezier(.7,0,.2,1) forwards; transform: translateY(0); }
+.intro-leave .intro-panel-1 { animation-delay: 0.2s; }
+.intro-leave .intro-panel-2 { animation-delay: 0.1s; }
+.intro-leave .intro-panel-3 { animation-delay: 0s; }
+@keyframes panel-up { to { transform: translateY(0); } }
+@keyframes panel-out { from { transform: translateY(0); } to { transform: translateY(-100%); } }
+@keyframes fade-in { to { opacity: 1; } }
+
+/* Rotating word */
+.word-in { animation: word-in 0.45s cubic-bezier(.2,.8,.2,1); }
+@keyframes word-in { from { transform: translateY(100%); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* Scrolling ticker */
+.ticker { overflow: hidden; white-space: nowrap; padding: 14px 0; }
+.ticker-track { display: inline-flex; animation: ticker 40s linear infinite; }
+.ticker-track span { padding-right: 0; }
+.ticker:hover .ticker-track { animation-play-state: paused; }
+@keyframes ticker { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
 @keyframes rise {
   from { opacity: 0; transform: translateY(16px); }
   to { opacity: 1; transform: none; }
@@ -71,6 +97,6 @@ body {
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .rise { animation: none; }
+  .rise, .word-in, .ticker-track { animation: none; }
   * { transition: none !important; }
 }

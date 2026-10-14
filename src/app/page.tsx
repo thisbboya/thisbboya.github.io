@@ -3,6 +3,9 @@ import { ThemeToggle } from "@/components/ThemeToggle";
 import { CopyEmail } from "@/components/CopyEmail";
 import { OccasionBanner } from "@/components/OccasionBanner";
 import Link from "next/link";
+import { Intro } from "@/components/Intro";
+import { RotatingWords } from "@/components/RotatingWords";
+import { Ticker } from "@/components/Ticker";
 
 const nav = [
   { href: "#work", label: "WORK" },
@@ -17,6 +20,7 @@ export default function Home() {
 
   return (
     <div className="border-t-8 border-orange">
+      <Intro name={profile.name} />
       <OccasionBanner />
       <header className="border-b-2 border-ink bg-card">
         <div className="mx-auto flex max-w-[1280px] flex-wrap items-center justify-between gap-3 px-6 py-4 md:px-8">
@@ -59,9 +63,14 @@ export default function Home() {
               <br />
               <span className="inline-block bg-orange px-4 py-1 text-on-orange">{profile.headline[2].toUpperCase()}</span>
             </h1>
+            <p className="font-display text-[clamp(24px,3vw,36px)] font-black">
+              I BUILD <span className="text-orange"><RotatingWords words={profile.rotating.map((w) => w.toUpperCase())} /></span>
+            </p>
             <p className="max-w-[480px] text-lg leading-relaxed text-soft">{profile.intro}</p>
           </div>
         </section>
+
+        <Ticker items={profile.ticker} />
 
         <section id="work" className="mx-auto max-w-[1280px] scroll-mt-6 px-6 py-12 md:px-8">
           <h2 className="mb-7 font-display text-[clamp(36px,5vw,56px)] font-black">FEATURED WORK</h2>
