@@ -214,7 +214,6 @@ export default async function Home() {
           <div className="flex gap-5">
             <a href={profile.socials.github} target="_blank" rel="noreferrer">GitHub</a>
             <a href={profile.socials.linkedin} target="_blank" rel="noreferrer">LinkedIn</a>
-            <a href={profile.socials.youtube} target="_blank" rel="noreferrer">YouTube</a>
           </div>
         </div>
       </footer>

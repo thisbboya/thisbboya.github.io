@@ -51,7 +51,7 @@ export async function getProfile() {
     age: ageFrom(p.birthYear, p.birthdayMonth, p.birthdayDay),
     footerNote: p.footerNote,
     resumeUrl: p.resume ?? "/resume.pdf",
-    socials: { github: p.github ?? "", linkedin: p.linkedin ?? "", youtube: p.youtube ?? "" },
+    socials: { github: p.github ?? "", linkedin: p.linkedin ?? "" },
     skills: p.skills,
     birthday,
   };

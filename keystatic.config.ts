@@ -37,7 +37,6 @@ export default config({
         resume: fields.file({ label: "My résumé (PDF)", directory: "public/files", publicPath: "/files/" }),
         github: fields.url({ label: "GitHub profile link" }),
         linkedin: fields.url({ label: "LinkedIn profile link" }),
-        youtube: fields.url({ label: "YouTube channel link" }),
         skills: fields.array(fields.text({ label: "Skill" }), { label: "Skills", itemLabel: (p) => p.value || "Skill" }),
         birthdayMonth: fields.integer({ label: "Birthday month (1–12, 0 = off)", defaultValue: 0 }),
         birthdayDay: fields.integer({ label: "Birthday day (1–31)", defaultValue: 0 }),
