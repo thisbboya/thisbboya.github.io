@@ -1,5 +1,5 @@
 slides:
-  - line1: 19, GHANAIAN
+  - line1: '{age}, GHANAIAN'
     line2: '& BUILDING'
     line3: IN PUBLIC
     text: '[A short line: a live record of what you build, break and learn.]'

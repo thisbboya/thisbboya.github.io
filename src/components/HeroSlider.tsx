@@ -8,7 +8,7 @@ export type Slide = { title: [string, string, string]; text: string; image?: str
 
 const AUTO_MS = 5000;
 
-export function HeroSlider({ slides, photo, name }: { slides: Slide[]; photo?: string; name?: string }) {
+export function HeroSlider({ slides, photo, video, name, est }: { slides: Slide[]; photo?: string; video?: string; name?: string; est?: number }) {
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
   const [reduce, setReduce] = useState(false);
@@ -37,6 +37,9 @@ export function HeroSlider({ slides, photo, name }: { slides: Slide[]; photo?: s
           <div className="flex h-60 w-[200px] items-center justify-center border-2 border-ink bg-card font-bold text-muted">[Your photo]</div>
         )}
         <p className="font-display text-[22px] font-black">HEY THERE!</p>
+        {video && (
+          <video src={video} autoPlay muted loop playsInline aria-hidden className="h-24 w-24 -scale-x-100 object-contain" />
+        )}
         <a href="/contact" className="rounded-full border-2 border-ink bg-card px-5 py-3 font-bold no-underline shadow-hard-orange">
           say hi :)
         </a>
@@ -101,6 +104,11 @@ export function HeroSlider({ slides, photo, name }: { slides: Slide[]; photo?: s
           ))}
         </div>
 
+        {est && (
+          <span aria-hidden className={`pointer-events-none absolute bottom-20 right-8 select-none font-display text-base font-black tracking-tighter opacity-25 md:bottom-24 ${slides[index]?.image ? "text-white" : ""}`}>
+            EST. {est}
+          </span>
+        )}
         {slides[index]?.credit && (
           <p className="absolute right-3 top-2 z-10 text-[10px] text-white/60">{slides[index].credit}</p>
         )}

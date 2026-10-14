@@ -47,7 +47,9 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
           ))}
         </div>
 
-        {project.cover ? (
+        {project.video ? (
+          <video src={project.video} poster={project.cover} controls muted playsInline preload="metadata" className="mt-10 max-h-[480px] w-full border-2 border-ink bg-ink shadow-hard-orange" />
+        ) : project.cover ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={project.cover} alt={project.title} className="mt-10 max-h-[480px] w-full border-2 border-ink object-cover shadow-hard-orange" />
         ) : (

@@ -75,6 +75,11 @@ body {
 }
 .rise { animation: rise 0.6s ease both; }
 
+/* Buttons with a hard shadow tilt and grow on hover, and press flat when clicked */
+:is(a, button)[class*="shadow-hard"] { transition: transform 0.15s ease, box-shadow 0.15s ease; }
+:is(a, button)[class*="shadow-hard"]:hover { transform: rotate(-1.5deg) scale(1.04); }
+:is(a, button)[class*="shadow-hard"]:active { transform: translate(3px, 3px); box-shadow: none; }
+
 /* Hero background photos: crossfade, with a slow zoom on the one showing */
 .hero-photo { opacity: 0; transform: scale(1.04); transition: opacity 1.2s ease; }
 .hero-photo.is-active { opacity: 1; animation: kenburns 7s ease-out both; }

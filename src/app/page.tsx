@@ -15,6 +15,9 @@ const nav = [
   { href: "#about", label: "STORY" },
 ];
 
+// Rebuild once a day so the age and dates stay current.
+export const revalidate = 86400;
+
 const shadows = ["shadow-hard-orange", "shadow-hard-blue"];
 
 export default async function Home() {
@@ -27,6 +30,8 @@ export default async function Home() {
     getMoments(),
   ]);
   const skills = profile.skills;
+  const fill = (t: string) => t.replaceAll("{age}", profile.age ? String(profile.age) : "");
+  const slides = heroSlides.map((s) => ({ ...s, title: s.title.map(fill) as [string, string, string], text: fill(s.text) }));
   const featured = projects.filter((p) => p.featured);
 
   return (
@@ -52,7 +57,7 @@ export default async function Home() {
       </header>
 
       <main>
-        <HeroSlider slides={heroSlides} photo={profile.photo} name={profile.name} />
+        <HeroSlider slides={slides} photo={profile.photo} video={profile.introVideo} name={profile.name} est={profile.birthYear} />
 
         <section id="work" className="mx-auto max-w-[1280px] scroll-mt-6 px-6 py-12 md:px-8">
           <Reveal>
@@ -60,7 +65,9 @@ export default async function Home() {
           <div className="grid gap-7 [grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr))]">
             {featured.map((p, i) => (
               <article key={p.slug} className={`flex flex-col gap-4 border-2 border-ink bg-card p-7 ${shadows[i % 2]}`}>
-                {p.cover ? (
+                {p.video ? (
+                  <video src={p.video} poster={p.cover} autoPlay muted loop playsInline preload="metadata" className="h-[220px] w-full border-2 border-ink object-cover" />
+                ) : p.cover ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={p.cover} alt={p.title} loading="lazy" className="h-[220px] w-full border-2 border-ink object-cover" />
                 ) : (
@@ -200,7 +207,10 @@ export default async function Home() {
 
       <footer className="border-t-2 border-ink bg-card">
         <div className="mx-auto flex max-w-[1280px] flex-wrap items-center justify-between gap-4 px-6 py-6 text-sm font-bold md:px-8">
-          <span>© {new Date().getFullYear()} {profile.name} · Made in Ghana</span>
+          <span>
+            © {new Date().getFullYear()} {profile.name} · Made in Ghana
+            {profile.footerNote && <span className="block font-medium text-muted">{profile.footerNote}</span>}
+          </span>
           <div className="flex gap-5">
             <a href={profile.socials.github} target="_blank" rel="noreferrer">GitHub</a>
             <a href={profile.socials.linkedin} target="_blank" rel="noreferrer">LinkedIn</a>

@@ -16,6 +16,7 @@ export type Project = {
   source?: string;
   story?: { problem: string; whatIDid: string; result: string; learned: string };
   cover?: string;
+  video?: string;
   gallery: { image: string; caption: string }[];
 };
 
@@ -23,6 +24,15 @@ export type Experience = { organisation: string; role: string; dates: string; de
 export type Award = { date: string; title: string; result: string };
 export type Slide = { title: [string, string, string]; text: string; image?: string; credit?: string };
 export type Moment = { title: string; image: string };
+
+// Age in Ghana time (GMT), so it ticks over on the birthday itself.
+function ageFrom(year: number | null, month: number | null, day: number | null) {
+  if (!year) return undefined;
+  const now = new Date();
+  const m = now.getUTCMonth() + 1, d = now.getUTCDate();
+  const hadBirthday = !month || m > month || (m === month && d >= (day ?? 0));
+  return now.getUTCFullYear() - year - (hadBirthday ? 0 : 1);
+}
 
 export async function getProfile() {
   const p = await reader.singletons.profile.readOrThrow();
@@ -36,6 +46,10 @@ export async function getProfile() {
     strengths: p.strengths.filter((s) => s.label),
     email: p.email,
     photo: p.photo ?? undefined,
+    introVideo: p.introVideo ?? undefined,
+    birthYear: p.birthYear ?? undefined,
+    age: ageFrom(p.birthYear, p.birthdayMonth, p.birthdayDay),
+    footerNote: p.footerNote,
     resumeUrl: p.resume ?? "/resume.pdf",
     socials: { github: p.github ?? "", linkedin: p.linkedin ?? "", youtube: p.youtube ?? "" },
     skills: p.skills,
@@ -79,6 +93,7 @@ export async function getProjects(): Promise<Project[]> {
       source: e.source ?? undefined,
       story: hasStory ? { problem: e.problem, whatIDid: e.whatIDid, result: e.result, learned: e.learned } : undefined,
       cover: e.cover ?? undefined,
+      video: e.video ?? undefined,
       gallery: e.gallery.filter((g) => g.image).map((g) => ({ image: g.image as string, caption: g.caption })),
     };
   });

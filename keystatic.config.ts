@@ -22,6 +22,7 @@ export default config({
         name: fields.text({ label: "Name shown on the site", validation: { isRequired: true } }),
         fullName: fields.text({ label: "Full name" }),
         photo: fields.image({ label: "My photo", directory: "public/images/profile", publicPath: "/images/profile/" }),
+        introVideo: fields.file({ label: "Short looping video beside HEY THERE (optional, .mp4 or .webm, under 3 MB)", directory: "public/videos", publicPath: "/videos/" }),
         intro: fields.text({ label: "One-line intro", multiline: true }),
         about: fields.text({ label: "My story (About section)", multiline: true }),
         origin: fields.text({ label: "Where it began (a short paragraph beside My story)", multiline: true }),
@@ -40,6 +41,8 @@ export default config({
         skills: fields.array(fields.text({ label: "Skill" }), { label: "Skills", itemLabel: (p) => p.value || "Skill" }),
         birthdayMonth: fields.integer({ label: "Birthday month (1–12, 0 = off)", defaultValue: 0 }),
         birthdayDay: fields.integer({ label: "Birthday day (1–31)", defaultValue: 0 }),
+        birthYear: fields.integer({ label: "Birth year (used to work out your age; write {age} in a slide to show it)" }),
+        footerNote: fields.text({ label: "Line at the very bottom (e.g. Everything here is under construction… including me.)" }),
       },
     }),
     hero: singleton({
@@ -76,6 +79,7 @@ export default config({
         dates: fields.text({ label: "Dates", description: "e.g. 2025 – now" }),
         summary: fields.text({ label: "One-line summary", multiline: true }),
         cover: fields.image({ label: "Cover image", directory: "public/images/projects", publicPath: "/images/projects/" }),
+        video: fields.file({ label: "Demo video (optional, .mp4, plays instead of the cover)", directory: "public/videos", publicPath: "/videos/" }),
         gallery: fields.array(
           fields.object({
             image: fields.image({ label: "Photo", directory: "public/images/projects", publicPath: "/images/projects/" }),
