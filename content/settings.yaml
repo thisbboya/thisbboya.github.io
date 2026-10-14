@@ -3,7 +3,7 @@ seoDescription: >-
   Student from Ghana's Upper West Region building tools for smallholder farmers.
   Projects, research and community work.
 hidePlaceholders: true
-showEducation: false
+showEducation: true
 showHonors: true
 showCertificates: true
 showMoments: true
