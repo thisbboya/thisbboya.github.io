@@ -2,8 +2,8 @@ import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
 // One codebase, several websites. A site with SITE_DESIGN set on Vercel
-// (quiet or akwaaba) shows that design as its homepage and project pages.
-const designs = ["quiet", "akwaaba"];
+// (quiet, akwaaba, developer or minimal) shows that design as its homepage and project pages.
+const designs = ["quiet", "akwaaba", "developer", "minimal"];
 
 export function proxy(request: NextRequest) {
   const design = process.env.SITE_DESIGN ?? "";

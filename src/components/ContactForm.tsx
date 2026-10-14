@@ -7,7 +7,7 @@ import { useState } from "react";
 const ACCESS_KEY = process.env.NEXT_PUBLIC_WEB3FORMS_KEY;
 
 type Status = "idle" | "sending" | "sent" | "error";
-type Look = "loud" | "quiet" | "akwaaba";
+type Look = "loud" | "quiet" | "akwaaba" | "developer" | "minimal";
 
 // Each design gets its own look for the form.
 const looks: Record<Look, { form: string; field: string; label: string; error: string; button: string; done: string; doneTitle: string; again: string; text: { name: string; email: string; message: string; send: string; sending: string; sent: string; again: string } }> = {
@@ -32,6 +32,28 @@ const looks: Record<Look, { form: string; field: string; label: string; error: s
     doneTitle: "serif text-3xl font-semibold",
     again: "mt-5 rounded-full border border-[var(--q-line)] px-5 py-3 font-bold",
     text: { name: "Your name", email: "Your email", message: "Message", send: "Send message", sending: "Sending…", sent: "Sent. Thank you.", again: "Send another" },
+  },
+  developer: {
+    form: "flex flex-col gap-5 rounded-2xl border border-[var(--d-line)] bg-[var(--d-card)] p-7 md:p-9",
+    field: "w-full rounded-lg border border-[var(--d-line)] bg-[var(--d-bg)] px-4 py-3 text-[var(--d-ink)] outline-none focus:border-[var(--d-green)]",
+    label: "text-sm text-[var(--d-muted)]",
+    error: "text-sm text-[#FCA5A5]",
+    button: "self-start rounded-full border-2 border-[var(--d-green)] px-6 py-3 font-bold text-[var(--d-green)] transition-colors hover:bg-[var(--d-green)] hover:text-[var(--d-bg)] disabled:opacity-60",
+    done: "rounded-2xl border border-[var(--d-green)] bg-[var(--d-card)] p-8",
+    doneTitle: "text-2xl font-extrabold text-[var(--d-green)]",
+    again: "mt-5 rounded-full border border-[var(--d-line)] px-5 py-3",
+    text: { name: "> name", email: "> email", message: "> message", send: "SEND >", sending: "sending…", sent: "// message sent. thank you.", again: "send another" },
+  },
+  minimal: {
+    form: "m-card flex flex-col gap-5 bg-[var(--m-bg)] p-7 md:p-9",
+    field: "w-full rounded-xl border-2 border-[var(--m-ink)] bg-[var(--m-bg)] px-4 py-3 text-[var(--m-ink)] outline-none focus:shadow-[3px_3px_0_var(--m-hit)]",
+    label: "text-sm font-semibold text-[var(--m-muted)]",
+    error: "text-sm font-semibold text-[#B42318] [[data-theme=dark]_&]:text-[#FDA29B]",
+    button: "self-start rounded-xl bg-[var(--m-ink)] px-6 py-3.5 font-bold text-[var(--m-bg)] shadow-[4px_4px_0_var(--m-hit)] disabled:opacity-60",
+    done: "m-card bg-[var(--m-bg)] p-8",
+    doneTitle: "serif text-3xl font-extrabold",
+    again: "mt-5 rounded-xl border-2 border-[var(--m-ink)] px-5 py-3 font-bold",
+    text: { name: "Your name", email: "Your email", message: "Message", send: "Send message", sending: "Sending…", sent: "Sent. Thank you!", again: "Send another" },
   },
   akwaaba: {
     form: "a-shadow flex flex-col gap-5 rounded-[24px] border-2 border-[var(--a-ink)] bg-[var(--a-card)] p-7 md:p-9",

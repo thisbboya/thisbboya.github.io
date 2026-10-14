@@ -22,6 +22,7 @@ export type Project = {
   quote?: string;
   quoteBy?: string;
   cover?: string;
+  autoPreview: boolean;
   video?: string;
   gallery: { image: string; caption: string }[];
 };
@@ -94,9 +95,24 @@ export async function getMoments(): Promise<Moment[]> {
 
 const byOrder = <T extends { entry: { order: number | null } }>(a: T, b: T) => (a.entry.order ?? 99) - (b.entry.order ?? 99);
 
+// A live screenshot of a project's website, so no screenshot has to be taken by hand.
+// Uses the free Microlink service; refreshed at most once a day.
+async function sitePreview(url?: string) {
+  if (!url || !/^https?:\/\//.test(url)) return undefined;
+  try {
+    const api = `https://api.microlink.io/?url=${encodeURIComponent(url)}&screenshot=true&meta=false`;
+    const res = await fetch(api, { next: { revalidate: 86400 } });
+    if (!res.ok) return undefined;
+    const json = await res.json();
+    return (json?.data?.screenshot?.url as string | undefined) ?? undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 export async function getProjects(): Promise<Project[]> {
   const all = await reader.collections.projects.all();
-  return all.sort(byOrder).map(({ slug, entry: e }) => {
+  const list = all.sort(byOrder).map(({ slug, entry: e }) => {
     const hasStory = e.problem || e.whatIDid || e.result || e.learned;
     return {
       slug,
@@ -116,10 +132,19 @@ export async function getProjects(): Promise<Project[]> {
       source: e.source ?? undefined,
       story: hasStory ? { problem: e.problem, whatIDid: e.whatIDid, result: e.result, learned: e.learned } : undefined,
       cover: e.cover ?? undefined,
+      autoPreview: false,
       video: e.video ?? undefined,
       gallery: e.gallery.filter((g) => g.image).map((g) => ({ image: g.image as string, caption: g.caption })),
     };
   });
+  // No cover uploaded but there's a website link: use a live screenshot of the site.
+  return Promise.all(
+    list.map(async (p) => {
+      if (p.cover || !p.website) return p;
+      const shot = await sitePreview(p.website);
+      return shot ? { ...p, cover: shot, autoPreview: true } : p;
+    })
+  );
 }
 
 export async function getExperience(): Promise<Experience[]> {
