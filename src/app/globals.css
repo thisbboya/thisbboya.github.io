@@ -1,0 +1,76 @@
+@import "tailwindcss";
+
+/* Theme "Loud" (Version A). Colours live here once; light and dark swap values. */
+:root {
+  --bg: #f4ede0;
+  --surface: #fbf8f2;
+  --card: #ffffff;
+  --panel: #e8dcc6;
+  --ink: #141210;
+  --soft: #3b3631;
+  --muted: #6b645a;
+  --orange: #ea580c;
+  --blue: #2563eb;
+  --on-orange: #ffffff;
+}
+
+[data-theme="dark"] {
+  --bg: #141210;
+  --surface: #1e1b17;
+  --card: #1e1b17;
+  --panel: #26221d;
+  --ink: #f4ede0;
+  --soft: #d6cfc3;
+  --muted: #a39c90;
+  --orange: #fb7a3c;
+  --blue: #6b9bff;
+  --on-orange: #141210;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-card: var(--card);
+  --color-panel: var(--panel);
+  --color-ink: var(--ink);
+  --color-soft: var(--soft);
+  --color-muted: var(--muted);
+  --color-orange: var(--orange);
+  --color-blue: var(--blue);
+  --color-on-orange: var(--on-orange);
+  --font-display: var(--font-archivo);
+  --font-sans: var(--font-dm-sans);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-dm-sans), system-ui, sans-serif;
+  transition: background-color 0.25s, color 0.25s;
+}
+
+/* Hard offset shadows: the signature of this theme. */
+.shadow-hard-orange { box-shadow: 8px 8px 0 var(--orange); }
+.shadow-hard-blue { box-shadow: 8px 8px 0 var(--blue); }
+.shadow-hard-ink { box-shadow: 8px 8px 0 var(--ink); }
+.shadow-hard-sm { box-shadow: 4px 4px 0 var(--blue); }
+
+.kente {
+  background: repeating-linear-gradient(90deg, #ce1126 0 36px, #fcd116 36px 72px, #006b3f 72px 108px, #141210 108px 118px, #fcd116 118px 130px);
+}
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: none; }
+}
+.rise { animation: rise 0.6s ease both; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .rise { animation: none; }
+  * { transition: none !important; }
+}

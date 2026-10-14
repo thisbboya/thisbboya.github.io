@@ -1,0 +1,80 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import type { Metadata } from "next";
+import { projects } from "@/data/content";
+
+export function generateStaticParams() {
+  return projects.map((p) => ({ slug: p.slug }));
+}
+
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const { slug } = await params;
+  const project = projects.find((p) => p.slug === slug);
+  return project ? { title: `${project.title} · Sadick`, description: project.summary } : {};
+}
+
+const sections = [
+  { key: "problem", label: "THE PROBLEM", color: "text-orange" },
+  { key: "whatIDid", label: "WHAT I DID", color: "text-blue" },
+  { key: "result", label: "THE RESULT", color: "text-orange" },
+  { key: "learned", label: "WHAT I LEARNED", color: "text-blue" },
+] as const;
+
+export default async function ProjectPage({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  const index = projects.findIndex((p) => p.slug === slug);
+  if (index === -1) notFound();
+  const project = projects[index];
+  const next = projects[(index + 1) % projects.length];
+
+  return (
+    <main className="min-h-screen border-t-8 border-orange pb-20">
+      <div className="mx-auto max-w-[960px] px-6 pt-10 md:px-8">
+        <Link href="/#work" className="font-bold no-underline">
+          ← ALL PROJECTS
+        </Link>
+        <p className="mt-10 text-xs font-bold tracking-[2px] text-muted">
+          {project.category.toUpperCase()} · {project.dates}
+        </p>
+        <h1 className="mt-2 font-display text-[clamp(48px,8vw,96px)] font-black leading-[0.95]">{project.title.toUpperCase()}</h1>
+        <p className="mt-5 max-w-[680px] text-xl leading-relaxed text-soft">{project.summary}</p>
+        <div className="mt-5 flex flex-wrap gap-2">
+          {project.tags.map((t, ti) => (
+            <span key={`${t}-${ti}`} className="border border-ink px-2 py-0.5 text-xs font-bold">{t}</span>
+          ))}
+        </div>
+
+        <div className="mt-10 flex h-[360px] items-center justify-center border-2 border-ink bg-panel font-bold text-muted shadow-hard-orange">
+          [{project.title} cover image]
+        </div>
+
+        {project.story && (
+          <div className="mt-14 grid gap-6 md:grid-cols-2">
+            {sections.map((s) => (
+              <section key={s.key} className="border-2 border-ink bg-card p-7">
+                <h2 className={`font-display text-xl font-black ${s.color}`}>{s.label}</h2>
+                <p className="mt-3 leading-relaxed text-soft">{project.story![s.key]}</p>
+              </section>
+            ))}
+          </div>
+        )}
+
+        <div className="mt-12 flex flex-wrap gap-3">
+          {project.website && (
+            <a href={project.website} target="_blank" rel="noreferrer" className="border-2 border-ink bg-ink px-6 py-3 font-bold text-bg no-underline">VISIT WEBSITE →</a>
+          )}
+          {project.source && (
+            <a href={project.source} target="_blank" rel="noreferrer" className="border-2 border-ink px-6 py-3 font-bold no-underline">VIEW SOURCE →</a>
+          )}
+        </div>
+
+        {next.slug !== project.slug && (
+          <Link href={`/projects/${next.slug}`} className="mt-16 block border-2 border-ink bg-orange p-8 text-on-orange no-underline shadow-hard-ink">
+            <span className="text-sm font-bold tracking-[2px]">NEXT PROJECT</span>
+            <span className="mt-1 block font-display text-4xl font-black">{next.title.toUpperCase()} →</span>
+          </Link>
+        )}
+      </div>
+    </main>
+  );
+}
