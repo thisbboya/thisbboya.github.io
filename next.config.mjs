@@ -6,6 +6,8 @@ const root = path.dirname(fileURLToPath(import.meta.url));
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   turbopack: { root },
+  // Keystatic's GitHub sign-in runs the local editor on 127.0.0.1
+  allowedDevOrigins: ["127.0.0.1"],
 };
 
 export default nextConfig;
