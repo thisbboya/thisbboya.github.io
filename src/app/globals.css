@@ -63,17 +63,11 @@ body {
   background: repeating-linear-gradient(90deg, #ce1126 0 36px, #fcd116 36px 72px, #006b3f 72px 108px, #141210 108px 118px, #fcd116 118px 130px);
 }
 
-/* Hero slider: content of the active slide slides in */
-.slide-in { animation: slide-in 0.7s cubic-bezier(.2,.8,.2,1) 0.35s both; }
-.slide-in-late { animation: slide-in 0.7s cubic-bezier(.2,.8,.2,1) 0.5s both; }
-@keyframes slide-in { from { opacity: 0; transform: translateX(60px); } to { opacity: 1; transform: none; } }
-
-/* Scrolling ticker */
-.ticker { overflow: hidden; white-space: nowrap; padding: 14px 0; }
-.ticker-track { display: inline-flex; animation: ticker 40s linear infinite; }
-.ticker-track span { padding-right: 0; }
-.ticker:hover .ticker-track { animation-play-state: paused; }
-@keyframes ticker { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+/* Hero opening: the two panels slide in from the sides */
+.hero-in-left { animation: hero-left 0.8s cubic-bezier(.2,.8,.2,1) both; }
+.hero-in-right { animation: hero-right 0.8s cubic-bezier(.2,.8,.2,1) 0.12s both; }
+@keyframes hero-left { from { opacity: 0; transform: translateX(-80px); } to { opacity: 1; transform: none; } }
+@keyframes hero-right { from { opacity: 0; transform: translateX(80px); } to { opacity: 1; transform: none; } }
 
 @keyframes rise {
   from { opacity: 0; transform: translateY(16px); }
@@ -83,6 +77,6 @@ body {
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .rise, .ticker-track, .slide-in, .slide-in-late { animation: none; }
+  .rise, .hero-in-left, .hero-in-right { animation: none; }
   * { transition: none !important; }
 }

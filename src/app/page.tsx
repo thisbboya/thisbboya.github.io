@@ -4,7 +4,6 @@ import { CopyEmail } from "@/components/CopyEmail";
 import { OccasionBanner } from "@/components/OccasionBanner";
 import Link from "next/link";
 import { HeroSlider } from "@/components/HeroSlider";
-import { Ticker } from "@/components/Ticker";
 
 const nav = [
   { href: "#work", label: "WORK" },
@@ -41,8 +40,6 @@ export default function Home() {
 
       <main>
         <HeroSlider slides={heroSlides} />
-
-        <Ticker items={profile.ticker} />
 
         <section id="work" className="mx-auto max-w-[1280px] scroll-mt-6 px-6 py-12 md:px-8">
           <h2 className="mb-7 font-display text-[clamp(36px,5vw,56px)] font-black">FEATURED WORK</h2>
