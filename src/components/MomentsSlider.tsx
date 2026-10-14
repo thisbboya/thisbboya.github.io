@@ -41,7 +41,20 @@ export function MomentsSlider({ moments }: { moments: Moment[] }) {
         touchX.current = null;
       }}
     >
-      {moments.map((m, i) => (
+      {moments.map((m, i) =>
+        m.video ? (
+          <video
+            key={m.video + i}
+            src={m.video}
+            poster={m.image}
+            autoPlay
+            muted
+            loop
+            playsInline
+            aria-hidden={i !== index}
+            className={`hero-photo absolute inset-0 h-full w-full object-cover ${i === index ? "is-active" : ""}`}
+          />
+        ) : (
         // eslint-disable-next-line @next/next/no-img-element
         <img
           key={m.image + i}
@@ -51,7 +64,8 @@ export function MomentsSlider({ moments }: { moments: Moment[] }) {
           aria-hidden={i !== index}
           className={`hero-photo absolute inset-0 h-full w-full object-cover ${i === index ? "is-active" : ""}`}
         />
-      ))}
+        )
+      )}
       <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-transparent" />
 
       {count > 1 && (
@@ -62,7 +76,16 @@ export function MomentsSlider({ moments }: { moments: Moment[] }) {
       )}
 
       <div className="absolute inset-x-0 bottom-0 flex flex-col gap-4 p-6 md:p-8">
-        <p aria-live="polite" className="font-display text-xl font-black text-white md:text-3xl">{moments[index].title}</p>
+        <div aria-live="polite">
+          {moments[index].date && <p className="text-xs font-bold tracking-[2px] text-white/70">{moments[index].date.toUpperCase()}</p>}
+          <p className="font-display text-xl font-black text-white md:text-3xl">{moments[index].title}</p>
+          {moments[index].story && <p className="mt-1 max-w-[720px] text-white/85">{moments[index].story}</p>}
+          {moments[index].link && (
+            <a href={moments[index].link} target="_blank" rel="noreferrer" className="mt-2 inline-block font-bold !text-orange underline-offset-4 hover:underline">
+              Details ↗
+            </a>
+          )}
+        </div>
         {count > 1 && (
           <div className="flex gap-2">
             {moments.map((_, i) => (

@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getProfile, getProjects, getExperience, getAwards, getMoments, getEducation, getCertificates } from "@/data/content";
-import { EducationSection, CertificatesSection, levelName } from "@/components/Evidence";
+import { EducationSection, CertificatesSection, GallerySection, levelName } from "@/components/Evidence";
 import { Reveal } from "@/components/Reveal";
 import { CopyEmail } from "@/components/CopyEmail";
-import { MomentsSlider } from "@/components/MomentsSlider";
 import { pickFlagship, glance, caseSteps } from "@/lib/admissions";
 
 export const revalidate = 86400;
@@ -218,15 +217,7 @@ export default async function AkwaabaHome() {
           </section>
         )}
 
-        {/* Gallery */}
-        {moments.length > 0 && (
-          <section id="gallery" className="mx-auto max-w-[1240px] scroll-mt-6 px-6 py-16 md:px-8">
-            <Reveal>
-              <h2 className={`${h2} mb-8`}>Gallery</h2>
-              <MomentsSlider moments={moments} />
-            </Reveal>
-          </section>
-        )}
+        <GallerySection moments={moments} look="akwaaba" />
 
         <EducationSection education={education} look="akwaaba" />
         <CertificatesSection certificates={certificates} look="akwaaba" />

@@ -1,14 +1,19 @@
-import type { Certificate } from "@/data/content";
+import type { Certificate, Moment } from "@/data/content";
 
 // Education and Courses & certificates, styled for each design.
 type Look = "loud" | "quiet" | "akwaaba";
 type Education = {
   school: string;
+  logo?: string;
+  website?: string;
+  start: string;
+  end: string;
+  place: string;
+  details: string[];
   programme: string;
   classOf: string;
   photo?: string;
   photoAlt: string;
-  intendedMajor: string;
   highlights: string[];
   gapYear: string;
 } | null;
@@ -52,24 +57,37 @@ const styles: Record<Look, { section: string; h2: string; label: string; card: s
 export function EducationSection({ education, look }: { education: Education; look: Look }) {
   if (!education) return null;
   const s = styles[look];
+  const years = [education.start, education.end].filter(Boolean).join(" – ") || (education.classOf ? `Class of ${education.classOf}` : "");
   return (
     <section id="education" className={s.section}>
-      <div className="grid items-center gap-10 md:grid-cols-[280px_1fr]">
-        {education.photo && (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={education.photo} alt={education.photoAlt || "School photo"} loading="lazy" className={s.photo} />
-        )}
-        <div className="flex flex-col gap-4">
-          <p className={s.label}>Education</p>
-          <h2 className={s.h2}>{education.school}</h2>
-          <p className={`text-lg ${s.text}`}>
-            {[education.programme, education.classOf && `Class of ${education.classOf}`].filter(Boolean).join(" · ")}
-          </p>
-          {education.intendedMajor && (
-            <p className="text-lg">
-              <span className={s.muted}>Intended major: </span>
-              <strong>{education.intendedMajor}</strong>
-            </p>
+      <h2 className={`${s.h2} mb-6`}>Education</h2>
+      <div className="grid items-start gap-10 md:grid-cols-[1fr_280px]">
+        <div className={`flex flex-col gap-4 ${s.card}`}>
+          <div className="flex items-start gap-4">
+            {education.logo && (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={education.logo} alt="" className="h-14 w-14 shrink-0 rounded-full border bg-white object-contain p-1" />
+            )}
+            <div className="min-w-0 flex-1">
+              <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                <h3 className="text-xl font-bold leading-snug">
+                  {education.website ? (
+                    <a href={education.website} target="_blank" rel="noreferrer" className="hover:underline">{education.school}</a>
+                  ) : (
+                    education.school
+                  )}
+                </h3>
+                {years && <span className={`text-sm tabular-nums ${s.muted}`}>{years}</span>}
+              </div>
+              <p className={`mt-1 ${s.text}`}>{[education.programme, education.place].filter(Boolean).join(" · ")}</p>
+            </div>
+          </div>
+          {education.details.length > 0 && (
+            <ul className={`flex list-disc flex-col gap-1.5 pl-5 ${s.text}`}>
+              {education.details.map((d, i) => (
+                <li key={`${d}-${i}`}>{d}</li>
+              ))}
+            </ul>
           )}
           {education.highlights.length > 0 && (
             <ul className="flex flex-wrap gap-2">
@@ -79,12 +97,16 @@ export function EducationSection({ education, look }: { education: Education; lo
             </ul>
           )}
           {education.gapYear && (
-            <div className="mt-2">
+            <div className="mt-2 border-t pt-4">
               <p className={s.label}>Gap year</p>
               <p className={`mt-1 ${s.text}`}>{education.gapYear}</p>
             </div>
           )}
         </div>
+        {education.photo && (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={education.photo} alt={education.photoAlt || "School photo"} loading="lazy" className={s.photo} />
+        )}
       </div>
     </section>
   );
@@ -129,3 +151,37 @@ const levelNames: Record<string, string> = {
   school: "School",
 };
 export const levelName = (l: string) => levelNames[l] ?? "";
+
+// Kojo-style gallery: photo (or short video) cards with a one-line story and a Details link.
+export function GallerySection({ moments, look }: { moments: Moment[]; look: Look }) {
+  if (moments.length === 0) return null;
+  const s = styles[look];
+  return (
+    <section id="gallery" className={s.section}>
+      <h2 className={s.h2}>Gallery</h2>
+      <p className={`mb-6 mt-2 ${s.muted}`}>Some memorable moments.</p>
+      <div className="grid gap-6 [grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr))]">
+        {moments.map((m, i) => (
+          <figure key={`${m.title}-${i}`} className={`flex flex-col overflow-hidden !p-0 ${s.card}`}>
+            {m.video ? (
+              <video src={m.video} poster={m.image} autoPlay muted loop playsInline preload="metadata" className="aspect-[4/3] w-full object-cover" />
+            ) : (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={m.image} alt={m.title} loading="lazy" className="aspect-[4/3] w-full object-cover" />
+            )}
+            <figcaption className="flex flex-1 flex-col gap-1.5 p-5">
+              {m.date && <span className={s.label}>{m.date}</span>}
+              <span className="text-lg font-bold leading-snug">{m.title}</span>
+              {m.story && <span className={`text-sm ${s.text}`}>{m.story}</span>}
+              {m.link && (
+                <a href={m.link} target="_blank" rel="noreferrer" className={`mt-auto pt-2 text-sm ${s.link}`}>
+                  Details ↗
+                </a>
+              )}
+            </figcaption>
+          </figure>
+        ))}
+      </div>
+    </section>
+  );
+}

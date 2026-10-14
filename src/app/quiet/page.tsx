@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getProfile, getProjects, getExperience, getAwards, getMoments, getEducation, getCertificates } from "@/data/content";
-import { EducationSection, CertificatesSection, levelName } from "@/components/Evidence";
+import { EducationSection, CertificatesSection, GallerySection, levelName } from "@/components/Evidence";
 import { Reveal } from "@/components/Reveal";
 import { pickFlagship, glance, caseSteps } from "@/lib/admissions";
 
@@ -118,23 +118,7 @@ export default async function QuietHome() {
         </Reveal>
       </section>
 
-      {/* Moments */}
-      {moments.length > 0 && (
-        <section className="mx-auto max-w-[1040px] px-6 py-8 md:px-8">
-          <Reveal>
-            <Label>Moments</Label>
-            <div className="grid gap-4 [grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr))]">
-              {moments.map((m, i) => (
-                <figure key={m.image + i} className="overflow-hidden rounded-[20px] border border-[var(--q-line)]">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={m.image} alt={m.title} loading="lazy" className="aspect-[4/3] w-full object-cover" />
-                  <figcaption className="p-4 text-sm text-[var(--q-muted)]">{m.title}</figcaption>
-                </figure>
-              ))}
-            </div>
-          </Reveal>
-        </section>
-      )}
+      <GallerySection moments={moments} look="quiet" />
 
       {/* Journey */}
       <section id="journey" className="mx-auto grid max-w-[1040px] scroll-mt-8 gap-12 px-6 py-16 md:grid-cols-2 md:px-8">

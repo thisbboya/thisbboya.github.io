@@ -74,7 +74,7 @@ export type Experience = { organisation: string; role: string; dates: string; de
 export type Award = { date: string; title: string; result: string; organisation: string; level: string; proofUrl?: string };
 export type Certificate = { title: string; provider: string; date: string; hours: string; skills: string[]; proofUrl?: string };
 export type Slide = { title: [string, string, string]; text: string; image?: string; credit?: string };
-export type Moment = { title: string; image: string };
+export type Moment = { title: string; image: string; story: string; video?: string; link?: string; date: string };
 
 // Age in Ghana time (GMT), so it ticks over on the birthday itself.
 function ageFrom(year: number | null, month: number | null, day: number | null) {
@@ -137,7 +137,7 @@ export async function getMoments(): Promise<Moment[]> {
   return all
     .sort(byOrder)
     .filter(({ entry: e }) => e.image && e.published)
-    .map(({ entry: e }) => ({ title: e.title, image: e.image as string }));
+    .map(({ entry: e }) => ({ title: e.title, image: e.image as string, story: e.story, video: e.video ?? undefined, link: e.link || undefined, date: e.date }));
 }
 
 const byOrder = <T extends { entry: { order: number | null } }>(a: T, b: T) => (a.entry.order ?? 99) - (b.entry.order ?? 99);
@@ -242,11 +242,16 @@ export async function getEducation() {
   if (!e) return null;
   const ed = await clean({
     school: e.school,
+    logo: e.logo ?? undefined,
+    website: e.website || undefined,
+    start: e.start,
+    end: e.end,
+    place: e.place,
+    details: [...e.details],
     programme: e.programme,
     classOf: e.classOf,
     photo: e.photo ?? undefined,
     photoAlt: e.photoAlt,
-    intendedMajor: e.intendedMajor,
     highlights: [...e.highlights],
     gapYear: e.gapYear,
   });

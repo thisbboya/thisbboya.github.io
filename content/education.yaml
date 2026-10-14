@@ -1,9 +1,21 @@
 school: Presbyterian Boys' Secondary School (PRESEC), Legon
+start: ''
+end: '2025'
+place: Legon, Accra
 programme: General Science
 classOf: '2025'
+details:
+  - >-
+    WASSCE 2025: A1 in Biology, Physics, Integrated Science and English; B2 in
+    Chemistry; B3 in Core Mathematics, Elective Mathematics and Social Studies
+  - >-
+    Project Lead, ECOFRONT student research team: built an algae microbial fuel
+    cell that treats wastewater while generating electricity
+  - >-
+    Founder, LADYMYSISTA: reproductive-health education for students at PRESEC
+    and nearby junior schools
 photo: /images/profile/presec.jpg
 photoAlt: Sadick in his PRESEC blazer
-intendedMajor: Agricultural Engineering and Environmental Science
 highlights: []
 gapYear: >-
   I spent a gap year in Kpongu caring for my grandfather and working our family
