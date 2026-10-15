@@ -1,7 +1,7 @@
 import type { Certificate, Moment } from "@/data/content";
 
 // Education and Courses & certificates, styled for each design.
-type Look = "loud" | "quiet" | "akwaaba";
+export type Look = "loud" | "quiet" | "akwaaba";
 type Education = {
   school: string;
   logo?: string;
@@ -18,7 +18,7 @@ type Education = {
   gapYear: string;
 } | null;
 
-const styles: Record<Look, { section: string; h2: string; label: string; card: string; text: string; muted: string; chip: string; link: string; photo: string }> = {
+export const styles: Record<Look, { section: string; h2: string; label: string; card: string; text: string; muted: string; chip: string; link: string; photo: string }> = {
   loud: {
     section: "mx-auto max-w-[1280px] scroll-mt-6 px-6 py-12 md:px-8",
     h2: "font-display text-[clamp(32px,4vw,44px)] font-black",

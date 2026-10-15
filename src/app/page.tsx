@@ -10,6 +10,8 @@ import { OccasionBanner } from "@/components/OccasionBanner";
 import Link from "next/link";
 import { HeroSlider } from "@/components/HeroSlider";
 import { pickFlagship, glance, caseSteps } from "@/lib/admissions";
+import { NowSection, LogSection, SkillGroups, ProcessTimeline } from "@/components/Live";
+import { getLog } from "@/data/content";
 
 const nav = [
   { href: "#glance", label: "AT A GLANCE" },
@@ -37,6 +39,7 @@ export default async function Home() {
   const skills = profile.skills;
   const fill = (t: string) => t.replaceAll("{age}", profile.age ? String(profile.age) : "");
   const slides = heroSlides.map((s) => ({ ...s, title: s.title.map(fill) as [string, string, string], text: fill(s.text) }));
+  const log = await getLog(4);
   const flagship = pickFlagship(projects);
   const facts = glance(profile, flagship);
   const steps = flagship ? caseSteps(flagship) : [];
@@ -85,6 +88,8 @@ export default async function Home() {
             </div>
           </Reveal>
         </section>
+
+        <NowSection items={profile.now} updated={profile.nowUpdated} look="loud" />
 
         {showCase && flagship && (
           <section id="case" className="mx-auto max-w-[1280px] scroll-mt-6 px-6 py-12 md:px-8">
@@ -171,6 +176,8 @@ export default async function Home() {
           </section>
         )}
 
+        <LogSection entries={log} look="loud" projectHref={(s) => `/projects/${s}`} />
+
         <section id="journey" className="mx-auto max-w-[1280px] scroll-mt-6 px-6 py-12 md:px-8">
           <Reveal>
           <SectionHeading number="05" title="THE JOURNEY" subtitle="Where I've worked, competed and learned." />
@@ -191,8 +198,9 @@ export default async function Home() {
             </ol>
           </div>
           <div>
+            {awards.length > 0 && (<>
             <h3 className="mb-6 font-display text-[clamp(28px,3.5vw,40px)] font-black">AWARDS</h3>
-            <ol className="flex flex-col gap-6 border-l-4 border-blue pl-6">
+            <ol className="mb-10 flex flex-col gap-6 border-l-4 border-blue pl-6">
               {awards.map((a) => (
                 <li key={a.title}>
                   <span className="text-sm font-bold text-blue">{a.date}</span>
@@ -203,12 +211,17 @@ export default async function Home() {
                 </li>
               ))}
             </ol>
-            <h3 className="mb-4 mt-10 font-display text-2xl font-black">SKILLS</h3>
-            <div className="flex flex-wrap gap-2">
-              {skills.map((s, si) => (
-                <span key={`${s}-${si}`} className="bg-ink px-3 py-1.5 text-sm font-bold text-bg">{s}</span>
-              ))}
-            </div>
+            </>)}
+            <h3 className="mb-4 font-display text-2xl font-black">SKILLS</h3>
+            {profile.skillGroups.some((g) => g.items.length) ? (
+              <SkillGroups groups={profile.skillGroups} look="loud" />
+            ) : (
+              <div className="flex flex-wrap gap-2">
+                {skills.map((s, si) => (
+                  <span key={`${s}-${si}`} className="bg-ink px-3 py-1.5 text-sm font-bold text-bg">{s}</span>
+                ))}
+              </div>
+            )}
           </div>
           </div>
           </Reveal>

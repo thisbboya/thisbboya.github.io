@@ -5,6 +5,8 @@ import { EducationSection, CertificatesSection, GallerySection, levelName } from
 import { Reveal } from "@/components/Reveal";
 import { CopyEmail } from "@/components/CopyEmail";
 import { pickFlagship, glance, caseSteps } from "@/lib/admissions";
+import { NowSection, LogSection, SkillGroups, ProcessTimeline } from "@/components/Live";
+import { getLog } from "@/data/content";
 
 export const revalidate = 86400;
 
@@ -19,6 +21,7 @@ const tints = [
 
 export default async function AkwaabaHome() {
   const [profile, projects, experience, awards, moments, education, certificates] = await Promise.all([getProfile(), getProjects(), getExperience(), getAwards(), getMoments(), getEducation(), getCertificates()]);
+  const log = await getLog(4);
   const flagship = pickFlagship(projects);
   const facts = glance(profile, flagship);
   const steps = flagship ? caseSteps(flagship) : [];
@@ -95,6 +98,8 @@ export default async function AkwaabaHome() {
             ))}
           </div>
         </section>
+
+        <NowSection items={profile.now} updated={profile.nowUpdated} look="akwaaba" />
 
         {/* Case study */}
         {showCase && flagship && (
@@ -183,6 +188,8 @@ export default async function AkwaabaHome() {
           </Reveal>
         </section>
 
+        <LogSection entries={log} look="akwaaba" projectHref={(s) => `/akwaaba/projects/${s}`} />
+
         {/* Journey */}
         <section id="journey" className="mx-auto flex max-w-[1240px] scroll-mt-6 flex-wrap gap-12 px-6 pb-10 pt-20 md:px-8">
           <h2 className={`${h2} flex-[1_1_280px]`}>My journey</h2>
@@ -198,6 +205,13 @@ export default async function AkwaabaHome() {
             ))}
           </ol>
         </section>
+
+        {profile.skillGroups.some((g) => g.items.length) && (
+          <section className="mx-auto max-w-[1240px] px-6 py-10 md:px-8">
+            <h2 className="mb-6 font-display text-[clamp(36px,5vw,48px)] font-black uppercase leading-none tracking-[-1px]">Skills</h2>
+            <SkillGroups groups={profile.skillGroups} look="akwaaba" />
+          </section>
+        )}
 
         {/* What I bring */}
         {profile.strengths.length > 0 && (

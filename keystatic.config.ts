@@ -24,7 +24,7 @@ export default config({
     brand: { name: "Sadick's site", mark },
     navigation: {
       "About me": ["profile", "education", "hero"],
-      Evidence: ["projects", "experience", "awards", "certificates", "moments"],
+      Evidence: ["projects", "log", "experience", "awards", "certificates", "moments"],
       "Site settings": ["settings"],
     },
   },
@@ -71,7 +71,20 @@ export default config({
         resume: fields.file({ label: "My résumé (PDF)", directory: "public/files", publicPath: "/files/" }),
         github: fields.url({ label: "GitHub profile link" }),
         linkedin: fields.url({ label: "LinkedIn profile link" }),
-        skills: fields.array(fields.text({ label: "Skill" }), { label: "Skills", itemLabel: (p) => p.value || "Skill" }),
+        skills: fields.array(fields.text({ label: "Skill" }), { label: "Skills (simple list, used if no groups below)", itemLabel: (p) => p.value || "Skill" }),
+        skillGroups: fields.array(
+          fields.object({
+            group: fields.text({ label: "Group", description: "e.g. Technical, Research, Leadership, Languages" }),
+            items: fields.array(fields.text({ label: "Skill" }), { label: "Skills", itemLabel: (p) => p.value || "Skill" }),
+          }),
+          { label: "Skills in groups (like Kojo's site)", itemLabel: (p) => p.fields.group.value || "Group" }
+        ),
+        now: fields.array(fields.text({ label: "Item" }), {
+          label: "Right now (what you're working on and learning this month)",
+          description: "Short lines, e.g. Testing Meraaba offline sync with 12 farmers in Kpongu. Update it monthly: it shows readers the work is ongoing.",
+          itemLabel: (p) => p.value || "Item",
+        }),
+        nowUpdated: fields.text({ label: "Right now: last updated", description: "e.g. October 2026" }),
         birthdayMonth: fields.integer({ label: "Birthday month (1–12, 0 = off)", defaultValue: 0 }),
         birthdayDay: fields.integer({ label: "Birthday day (1–31)", defaultValue: 0 }),
         birthYear: fields.integer({ label: "Birth year (used to work out your age; write {age} in a slide to show it)" }),
@@ -167,6 +180,19 @@ export default config({
           }),
           { label: "Photo gallery", itemLabel: (p) => p.fields.caption.value || "Photo" }
         ),
+        process: fields.array(
+          fields.object({
+            date: fields.text({ label: "When", description: "e.g. Jan 2025" }),
+            title: fields.text({ label: "Stage", description: "e.g. First paper sketch, Version 1, Field test" }),
+            note: fields.text({ label: "What changed and why", multiline: true }),
+            image: fields.image({ label: "Photo (sketch, early version, test)", directory: "public/images/projects", publicPath: "/images/projects/" }),
+          }),
+          {
+            label: "How it evolved (process timeline)",
+            description: "Reviewers value process over polish: add sketches, early versions and tests in date order.",
+            itemLabel: (p) => [p.fields.date.value, p.fields.title.value].filter(Boolean).join(" · ") || "Stage",
+          }
+        ),
         tags: fields.array(fields.text({ label: "Tag" }), { label: "Tags", itemLabel: (p) => p.value || "Tag" }),
         website: fields.url({ label: "Website link (optional)" }),
         source: fields.url({ label: "Source code link (optional)" }),
@@ -224,6 +250,23 @@ export default config({
         hours: fields.text({ label: "Time commitment", description: "e.g. 8 hrs/week, 40 weeks" }),
         years: fields.text({ label: "Years / grades", description: "e.g. SHS 2 and 3" }),
         proofUrl: proof("a news story, the organisation's page, photos"),
+        published,
+      },
+    }),
+    log: collection({
+      label: "Build log (live record)",
+      slugField: "title",
+      path: "content/log/*",
+      format: { data: "yaml" },
+      columns: ["title", "date"],
+      schema: {
+        title: fields.slug({ name: { label: "Headline", description: "e.g. Sensor v2 failed: termites ate the cable" } }),
+        date: fields.date({ label: "Date", validation: { isRequired: true } }),
+        project: fields.relationship({ label: "Project (optional)", collection: "projects" }),
+        tried: fields.text({ label: "What I tried", multiline: true }),
+        happened: fields.text({ label: "What happened (including what went wrong)", multiline: true }),
+        next: fields.text({ label: "What I'll do next", multiline: true }),
+        image: fields.image({ label: "Photo (optional)", directory: "public/images/log", publicPath: "/images/log/" }),
         published,
       },
     }),

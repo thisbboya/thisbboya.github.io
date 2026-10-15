@@ -68,7 +68,10 @@ export type Project = {
   coverAlt: string;
   video?: string;
   gallery: { image: string; caption: string }[];
+  process: { date: string; title: string; note: string; image?: string }[];
 };
+
+export type LogEntry = { slug: string; title: string; date: string; project?: string; tried: string; happened: string; next: string; image?: string };
 
 export type Experience = { organisation: string; role: string; dates: string; description: string; kind: string; hours: string; years: string; proofUrl?: string };
 export type Award = { date: string; title: string; result: string; organisation: string; level: string; proofUrl?: string };
@@ -115,6 +118,9 @@ export async function getProfile() {
     resumeUrl: p.resume ?? "/resume.pdf",
     socials: { github: p.github ?? "", linkedin: p.linkedin ?? "" },
     skills: p.skills,
+    skillGroups: p.skillGroups.map((g) => ({ group: g.group, items: [...g.items] })),
+    now: [...p.now],
+    nowUpdated: p.nowUpdated,
     birthday,
   });
   const settings = await getSettings();
@@ -183,6 +189,7 @@ export async function getProjects(): Promise<Project[]> {
       autoPreview: false,
       video: e.video ?? undefined,
       gallery: e.gallery.filter((g) => g.image).map((g) => ({ image: g.image as string, caption: g.caption })),
+      process: e.process.map((x) => ({ date: x.date, title: x.title, note: x.note, image: x.image ?? undefined })).filter((x) => x.title || x.note || x.image),
     };
   });
   // No cover uploaded but there's a website link: use a live screenshot of the site.
@@ -256,4 +263,24 @@ export async function getEducation() {
     gapYear: e.gapYear,
   });
   return ed.school ? ed : null;
+}
+
+// Build log: the dated "live record" of what was tried, what went wrong and what's next.
+export async function getLog(limit?: number): Promise<LogEntry[]> {
+  const all = await reader.collections.log.all();
+  const list = all
+    .filter(({ entry: e }) => e.published && e.date)
+    .sort((a, b) => String(b.entry.date).localeCompare(String(a.entry.date)))
+    .map(({ slug, entry: e }) => ({
+      slug,
+      title: e.title,
+      date: String(e.date),
+      project: e.project ?? undefined,
+      tried: e.tried,
+      happened: e.happened,
+      next: e.next,
+      image: e.image ?? undefined,
+    }));
+  const cleaned = (await clean(list)).filter((x) => x.title);
+  return limit ? cleaned.slice(0, limit) : cleaned;
 }

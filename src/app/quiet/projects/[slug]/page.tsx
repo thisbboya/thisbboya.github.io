@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { getProjects } from "@/data/content";
+import { ProcessTimeline } from "@/components/Live";
 
 export async function generateStaticParams() {
   const projects = await getProjects();
@@ -60,6 +61,8 @@ export default async function QuietProject({ params }: { params: Promise<{ slug:
           ))}
         </div>
       )}
+
+      <ProcessTimeline steps={project.process} look="quiet" />
 
       {project.gallery.length > 0 && (
         <div className="mt-10 grid gap-4 [grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr))]">

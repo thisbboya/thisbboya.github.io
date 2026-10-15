@@ -39,3 +39,35 @@ birthdayMonth: 3
 birthdayDay: 31
 birthYear: 2007
 footerNote: Everything here is under construction… including me.
+skillGroups:
+  - group: Technical
+    items:
+      - Python
+      - SQL
+      - MATLAB
+      - QGIS
+      - ArcGIS
+      - AutoCAD
+      - SolidWorks
+      - KiCad
+      - Tinkercad
+      - Microsoft Excel
+  - group: Research
+    items:
+      - Data collection
+      - Field interviews
+      - Report writing
+      - Data visualisation
+  - group: Leadership
+    items:
+      - Public speaking
+      - Teaching and tutoring
+      - Coaching
+      - Teamwork
+  - group: Languages
+    items:
+      - English (fluent)
+      - Waali (native)
+      - Ga (native)
+now: []
+nowUpdated: ''

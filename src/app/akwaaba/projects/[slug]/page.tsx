@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { getProjects } from "@/data/content";
+import { ProcessTimeline } from "@/components/Live";
 
 export async function generateStaticParams() {
   const projects = await getProjects();
@@ -60,6 +61,8 @@ export default async function AkwaabaProject({ params }: { params: Promise<{ slu
           ))}
         </div>
       )}
+
+      <ProcessTimeline steps={project.process} look="akwaaba" />
 
       {project.gallery.length > 0 && (
         <div className="mt-12 grid gap-6 [grid-template-columns:repeat(auto-fill,minmax(min(280px,100%),1fr))]">

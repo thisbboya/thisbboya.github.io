@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { getProjects } from "@/data/content";
+import { ProcessTimeline } from "@/components/Live";
 
 export async function generateStaticParams() {
   const projects = await getProjects();
@@ -66,6 +67,8 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
             ))}
           </div>
         )}
+
+      <ProcessTimeline steps={project.process} look="loud" />
 
         {project.gallery.length > 0 && (
           <section className="mt-14">

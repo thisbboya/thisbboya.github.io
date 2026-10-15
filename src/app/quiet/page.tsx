@@ -4,6 +4,8 @@ import { getProfile, getProjects, getExperience, getAwards, getMoments, getEduca
 import { EducationSection, CertificatesSection, GallerySection, levelName } from "@/components/Evidence";
 import { Reveal } from "@/components/Reveal";
 import { pickFlagship, glance, caseSteps } from "@/lib/admissions";
+import { NowSection, LogSection, SkillGroups, ProcessTimeline } from "@/components/Live";
+import { getLog } from "@/data/content";
 
 export const revalidate = 86400;
 
@@ -16,6 +18,7 @@ function Label({ children }: { children: string }) {
 export default async function QuietHome() {
   const [profile, projects, experience, awards, moments, education, certificates] = await Promise.all([getProfile(), getProjects(), getExperience(), getAwards(), getMoments(), getEducation(), getCertificates()]);
   const firstName = profile.name.split(" ")[0];
+  const log = await getLog(4);
   const flagship = pickFlagship(projects);
   const facts = glance(profile, flagship);
   const steps = flagship ? caseSteps(flagship) : [];
@@ -59,6 +62,8 @@ export default async function QuietHome() {
           ))}
         </div>
       </section>
+
+      <NowSection items={profile.now} updated={profile.nowUpdated} look="quiet" />
 
       {/* Case study */}
       {flagship && steps.length > 0 && (
@@ -120,6 +125,8 @@ export default async function QuietHome() {
 
       <GallerySection moments={moments} look="quiet" />
 
+      <LogSection entries={log} look="quiet" projectHref={(s) => `/quiet/projects/${s}`} />
+
       {/* Journey */}
       <section id="journey" className="mx-auto grid max-w-[1040px] scroll-mt-8 gap-12 px-6 py-16 md:grid-cols-2 md:px-8">
         <Reveal>
@@ -139,7 +146,7 @@ export default async function QuietHome() {
           </ol>
         </Reveal>
         <Reveal>
-          <Label>Awards</Label>
+          {awards.length > 0 && <Label>Awards</Label>}
           <ol className="flex flex-col">
             {awards.map((a) => (
               <li key={a.title} className="border-b border-[var(--q-line)] py-5">
@@ -153,7 +160,9 @@ export default async function QuietHome() {
               </li>
             ))}
           </ol>
-          {profile.skills.length > 0 && (
+          {profile.skillGroups.some((g) => g.items.length) ? (
+            <div className="mt-8"><SkillGroups groups={profile.skillGroups} look="quiet" /></div>
+          ) : profile.skills.length > 0 && (
             <div className="mt-8 flex flex-wrap gap-2">
               {profile.skills.map((s, i) => (
                 <span key={`${s}-${i}`} className="rounded-full border border-[var(--q-line)] px-3 py-1 text-sm">{s}</span>
