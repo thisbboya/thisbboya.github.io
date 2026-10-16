@@ -1,11 +1,15 @@
 title: MERAABA
+published: true
 order: 1
 featured: true
+flagship: true
 category: App · Agriculture
-dates: '[Year] – now'
+dates: 2025 – now
 summary: >-
   An offline, picture-first farm app for farmers who can't read, with a Ghanaian
   voice and short video tutorials.
+gallery: []
+process: []
 tags:
   - Expo
   - React Native
@@ -18,7 +22,6 @@ whatIDid: >-
   works offline. How you tested it.]
 result: '[What changed: how many farmers tried it, what they said, one real story.]'
 learned: '[One honest lesson.]'
-flagship: true
 failedFirst: '[Your first try and why it did not work.]'
 tech: Expo, React Native, data stored on the phone so it works offline
 metric: '[N] farmers tested it'
