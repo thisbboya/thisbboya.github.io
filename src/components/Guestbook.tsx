@@ -8,6 +8,12 @@ import type { GuestNote } from "@/data/content";
 // 75-character note. Notes are emailed to Sadick through Web3Forms and appear
 // once he adds them in the editor (Visitors > Guestbook).
 const ACCESS_KEY = process.env.NEXT_PUBLIC_WEB3FORMS_KEY;
+// With Supabase connected, notes save and appear instantly, like Joshua's.
+// Hide any note by unticking "approved" in the Supabase table portfolio_guestbook.
+const SB_URL = process.env.NEXT_PUBLIC_SUPABASE_URL;
+const SB_KEY = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+const LIVE = Boolean(SB_URL && SB_KEY);
+const sbHeaders = { apikey: SB_KEY ?? "", Authorization: `Bearer ${SB_KEY ?? ""}`, "Content-Type": "application/json" };
 const MAX = 75;
 type Look = "loud" | "quiet" | "akwaaba";
 
@@ -41,8 +47,21 @@ const ui: Record<Look, { section: string; h2: string; card: string; field: strin
   },
 };
 
-export function Guestbook({ notes, look, site, number }: { notes: GuestNote[] | null; look: Look; site: string; number?: string }) {
+export function Guestbook({ notes: approvedNotes, look, site, number }: { notes: GuestNote[] | null; look: Look; site: string; number?: string }) {
   const [open, setOpen] = useState(false);
+  const [liveNotes, setLiveNotes] = useState<GuestNote[]>([]);
+  const notes = approvedNotes === null ? null : [...liveNotes, ...approvedNotes];
+  const siteKey = site.toLowerCase().replace(/[^a-z]+/g, "-").slice(0, 40);
+
+  useEffect(() => {
+    if (!LIVE || approvedNotes === null) return;
+    fetch(`${SB_URL}/rest/v1/portfolio_guestbook?select=name,message,created_at&site=eq.${encodeURIComponent(siteKey)}&order=created_at.desc&limit=60`, { headers: sbHeaders })
+      .then((r) => (r.ok ? r.json() : []))
+      .then((rows: { name: string; message: string; created_at: string }[]) =>
+        setLiveNotes(rows.map((r) => ({ name: r.name, from: "", note: r.message, date: r.created_at })))
+      )
+      .catch(() => {});
+  }, [approvedNotes, siteKey]);
   const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
   const [note, setNote] = useState("");
   const [paused, setPaused] = useState(false);
@@ -84,8 +103,27 @@ export function Guestbook({ notes, look, site, number }: { notes: GuestNote[] | 
     const form = e.currentTarget;
     const data = new FormData(form);
     const name = String(data.get("name") || "").trim();
-    if (!name || !note.trim() || !ACCESS_KEY) return setStatus("error");
+    if (!name || !note.trim() || data.get("botcheck")) return setStatus("error");
     setStatus("sending");
+    if (LIVE) {
+      try {
+        const res = await fetch(`${SB_URL}/rest/v1/portfolio_guestbook`, {
+          method: "POST",
+          headers: { ...sbHeaders, Prefer: "return=minimal" },
+          body: JSON.stringify({ site: siteKey, name: name.slice(0, 40), message: note.trim().slice(0, MAX) }),
+        });
+        if (!res.ok) throw new Error(String(res.status));
+        setLiveNotes((prev) => [{ name, from: "", note: note.trim(), date: new Date().toISOString() }, ...prev]);
+        setStatus("sent");
+        setNote("");
+        form.reset();
+        setTimeout(() => setOpen(false), 1200);
+      } catch {
+        setStatus("error");
+      }
+      return;
+    }
+    if (!ACCESS_KEY) return setStatus("error");
     try {
       const res = await fetch("https://api.web3forms.com/submit", {
         method: "POST",
@@ -151,7 +189,7 @@ export function Guestbook({ notes, look, site, number }: { notes: GuestNote[] | 
             {status === "sent" ? (
               <div role="status" className="py-6 text-center">
                 <p className="text-2xl font-black">Thank you!</p>
-                <p className={`mt-2 ${s.muted}`}>Your note will appear on the wall once Sadick has read it.</p>
+                <p className={`mt-2 ${s.muted}`}>{LIVE ? "Your note is on the wall." : "Your note will appear on the wall once Sadick has read it."}</p>
               </div>
             ) : (
               <>
