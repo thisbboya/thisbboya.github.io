@@ -1,5 +1,5 @@
 name: Sadick Abbey Quaye
-photo: /images/profile/sadick.jpg
+photo: /images/profile/photo.jpg
 location: Kpongu-Wa, Ghana
 akwaabaHeadline:
   line1: I build tools
@@ -25,7 +25,6 @@ strengths:
   - label: '[Your strength]'
     desc: '[One line about it.]'
 email: sadickabbeyquaye@gmail.com
-resume: /files/resume.pdf
 github: https://github.com/thisbboya
 linkedin: https://www.linkedin.com/in/[username]
 skills:
@@ -35,10 +34,6 @@ skills:
   - Design
   - '[Skill]'
   - '[Language you speak]'
-birthdayMonth: 3
-birthdayDay: 31
-birthYear: 2007
-footerNote: Everything here is under construction… including me.
 skillGroups:
   - group: Technical
     items:
@@ -70,4 +65,7 @@ skillGroups:
       - Waali (native)
       - Ga (native)
 now: []
-nowUpdated: ''
+birthdayMonth: 3
+birthdayDay: 31
+birthYear: 2007
+footerNote: Everything here is under construction… including me.
