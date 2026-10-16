@@ -14,6 +14,9 @@ tags:
   - Expo
   - React Native
   - Offline
+website: https://meraaba-website.vercel.app/
+showSiteLive: true
+screenshots: []
 problem: >-
   Most farming advice in Ghana is written down. Many farmers can't read it, and
   many have no mobile data.
