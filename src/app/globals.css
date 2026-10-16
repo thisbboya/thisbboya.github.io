@@ -90,11 +90,16 @@ body {
 .reveal.is-visible { opacity: 1; transform: none; }
 
 @media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
-  .rise, .hero-in-left, .hero-in-right, .hero-photo.is-active { animation: none; }
-  .reveal { opacity: 1; transform: none; }
-  * { transition: none !important; }
+  html[data-calm] { scroll-behavior: auto; }
+  html[data-calm] :is(.rise, .hero-in-left, .hero-in-right, .hero-photo.is-active, .gb-track) { animation: none; }
+  html[data-calm] .reveal { opacity: 1; transform: none; }
+  html[data-calm] * { transition: none !important; }
 }
+
+/* Guestbook strip: slides forever, pauses on hover (like Joshua's) */
+.gb-track { display: flex; width: max-content; gap: 1.5rem; animation: gb-slide var(--gb-time, 40s) linear infinite; }
+.gb-strip:hover .gb-track, .gb-strip:focus-within .gb-track { animation-play-state: paused; }
+@keyframes gb-slide { to { transform: translateX(-50%); } }
 
 /* ---- Design C: "Quiet" (/quiet) ---- */
 .quiet {

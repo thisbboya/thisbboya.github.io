@@ -19,6 +19,7 @@ export async function getSettings() {
     showStrengths: s?.showStrengths ?? true,
     showGuestbook: s?.showGuestbook ?? true,
     showIntro: s?.showIntro ?? true,
+    respectReducedMotion: s?.respectReducedMotion ?? false,
     introLine1: s?.introLine1 || "BUILDING FOR FARMERS...",
     introLine2: s?.introLine2 || "AKWAABA",
     showManifesto: s?.showManifesto ?? true,

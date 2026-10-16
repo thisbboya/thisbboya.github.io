@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import type { GuestNote } from "@/data/content";
 
 // Guestbook modelled on Joshua's: notes scroll past in an endless strip
@@ -64,28 +64,6 @@ export function Guestbook({ notes: approvedNotes, look, site, number }: { notes:
   }, [approvedNotes, siteKey]);
   const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
   const [note, setNote] = useState("");
-  const [paused, setPaused] = useState(false);
-  const strip = useRef<HTMLDivElement>(null);
-
-  // Endless sideways scroll, ~40px a second, like Joshua's strip.
-  useEffect(() => {
-    const el = strip.current;
-    if (!el || !notes || notes.length === 0) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    let raf = 0;
-    let last = performance.now();
-    const tick = (now: number) => {
-      if (!paused) {
-        el.scrollLeft += (40 * (now - last)) / 1000;
-        const half = el.scrollWidth / 2;
-        if (el.scrollLeft >= half) el.scrollLeft -= half;
-      }
-      last = now;
-      raf = requestAnimationFrame(tick);
-    };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-  }, [notes, paused]);
 
   useEffect(() => {
     if (!open) return;
@@ -96,7 +74,11 @@ export function Guestbook({ notes: approvedNotes, look, site, number }: { notes:
 
   if (notes === null) return null;
   const s = ui[look];
-  const cards = notes.length > 0 ? [...notes, ...notes] : [];
+  // Fill the strip, then repeat it once so it can slide forever.
+  const base: (GuestNote | null)[] = notes.length > 0 ? notes : Array.from({ length: 6 }, () => null);
+  let row = [...base];
+  while (row.length < 8) row = [...row, ...base];
+  const track = [...row, ...row];
 
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -154,31 +136,26 @@ export function Guestbook({ notes: approvedNotes, look, site, number }: { notes:
         </button>
       </div>
 
-      <div
-        ref={strip}
-        onMouseEnter={() => setPaused(true)}
-        onMouseLeave={() => setPaused(false)}
-        onTouchStart={() => setPaused(true)}
-        onTouchEnd={() => setPaused(false)}
-        className="-mx-2 flex gap-6 overflow-x-auto px-2 py-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-      >
-        {cards.length > 0
-          ? cards.map((n, i) => (
+      <div className="gb-strip -mx-2 overflow-hidden px-2 py-4">
+        <div className="gb-track" style={{ ["--gb-time" as string]: `${Math.max(24, row.length * 5)}s` }}>
+          {track.map((n, i) =>
+            n ? (
               <figure
                 key={`${n.name}-${i}`}
-                aria-hidden={i >= notes.length}
+                aria-hidden={i >= row.length || i >= notes.length}
                 className={`flex w-[280px] shrink-0 flex-col justify-between gap-6 p-6 transition-transform duration-200 hover:-translate-y-2 hover:shadow-[8px_8px_0_#ea580c] ${i % 2 ? "hover:-rotate-1" : "hover:rotate-1"} ${s.card}`}
               >
                 <span aria-hidden className="text-3xl leading-none opacity-30">&ldquo;</span>
                 <blockquote className="text-lg font-bold leading-snug">&ldquo;{n.note}&rdquo;</blockquote>
                 <figcaption className={`text-sm font-bold uppercase tracking-[1px] ${s.muted}`}>— {n.name}</figcaption>
               </figure>
-            ))
-          : Array.from({ length: 6 }, (_, i) => (
-              <div key={i} className={`flex h-[180px] w-[280px] shrink-0 items-center justify-center border-dashed opacity-50 ${s.card}`}>
+            ) : (
+              <div key={i} aria-hidden={i > 0} className={`flex h-[180px] w-[280px] shrink-0 items-center justify-center border-dashed opacity-60 ${s.card}`}>
                 <p className={`text-sm font-bold ${s.muted}`}>Waiting for first note...</p>
               </div>
-            ))}
+            )
+          )}
+        </div>
       </div>
 
       {open && (

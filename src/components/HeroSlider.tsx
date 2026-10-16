@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { prefersCalm } from "@/lib/motion";
 
 // Hero from design Option A: photo panel on the left (fixed),
 // headline card on the right whose message slides from one to the next.
@@ -18,7 +19,7 @@ export function HeroSlider({ slides, photo, video, name, est, socials = [] }: { 
   const go = useCallback((n: number) => setIndex(((n % count) + count) % count), [count]);
 
   useEffect(() => {
-    setReduce(window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    setReduce(prefersCalm());
   }, []);
 
   useEffect(() => {

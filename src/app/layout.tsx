@@ -30,7 +30,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   // Never let a content read take the whole site (or the editor) down.
   const settings = await getSettings().catch(() => null);
   return (
-    <html lang="en" className={`${archivo.variable} ${dmSans.variable}`} suppressHydrationWarning>
+    <html lang="en" className={`${archivo.variable} ${dmSans.variable}`} data-calm={settings?.respectReducedMotion ? "" : undefined} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>

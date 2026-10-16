@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { prefersCalm } from "@/lib/motion";
 import type { Moment } from "@/data/content";
 
 const AUTO_MS = 4500;
@@ -15,7 +16,7 @@ export function MomentsSlider({ moments }: { moments: Moment[] }) {
   const go = useCallback((n: number) => setIndex(((n % count) + count) % count), [count]);
 
   useEffect(() => {
-    setReduce(window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    setReduce(prefersCalm());
   }, []);
 
   useEffect(() => {

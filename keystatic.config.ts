@@ -108,6 +108,7 @@ export default config({
         showMoments: fields.checkbox({ label: "Show Moments photos", defaultValue: true }),
         showStrengths: fields.checkbox({ label: "Show What I bring", defaultValue: true }),
         showIntro: fields.checkbox({ label: "Play the opening animation (like Joshua's)", description: "About 2 seconds, once per visit. Visitors can click to skip; people who turn off animations never see it.", defaultValue: true }),
+        respectReducedMotion: fields.checkbox({ label: "Respect the 'reduce motion' setting on visitors' devices", description: "Off (like Joshua's site): everyone sees the full animations. On: people who turned animations off in their phone or computer settings get a calmer site.", defaultValue: false }),
         introLine1: fields.text({ label: "Opening animation: first words", defaultValue: "BUILDING FOR FARMERS..." }),
         introLine2: fields.text({ label: "Opening animation: big word revealed", defaultValue: "AKWAABA" }),
         showManifesto: fields.checkbox({ label: "Show the Story manifesto (like Joshua's)", defaultValue: true }),
