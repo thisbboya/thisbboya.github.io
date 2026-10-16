@@ -1,5 +1,7 @@
 organisation: LADYMYSISTA
-order: 2
+order: 1
 role: '[Your role]'
 dates: '[Dates]'
 description: '[One honest, specific line of what you did.]'
+kind: other
+published: true
