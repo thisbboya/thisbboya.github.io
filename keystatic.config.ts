@@ -25,6 +25,7 @@ export default config({
     navigation: {
       "About me": ["profile", "education", "hero"],
       Evidence: ["projects", "log", "experience", "awards", "certificates", "moments"],
+      Visitors: ["guestbook"],
       "Site settings": ["settings"],
     },
   },
@@ -71,6 +72,8 @@ export default config({
         resume: fields.file({ label: "My résumé (PDF)", directory: "public/files", publicPath: "/files/" }),
         github: fields.url({ label: "GitHub profile link" }),
         linkedin: fields.url({ label: "LinkedIn profile link" }),
+        instagram: fields.url({ label: "Instagram link (optional)" }),
+        x: fields.url({ label: "X (Twitter) link (optional)" }),
         skills: fields.array(fields.text({ label: "Skill" }), { label: "Skills (simple list, used if no groups below)", itemLabel: (p) => p.value || "Skill" }),
         skillGroups: fields.array(
           fields.object({
@@ -104,6 +107,19 @@ export default config({
         showCertificates: fields.checkbox({ label: "Show Courses & certificates", defaultValue: true }),
         showMoments: fields.checkbox({ label: "Show Moments photos", defaultValue: true }),
         showStrengths: fields.checkbox({ label: "Show What I bring", defaultValue: true }),
+        showIntro: fields.checkbox({ label: "Play the opening animation (like Joshua's)", description: "About 2 seconds, once per visit. Visitors can click to skip; people who turn off animations never see it.", defaultValue: true }),
+        introLine1: fields.text({ label: "Opening animation: first words", defaultValue: "BUILDING FOR FARMERS..." }),
+        introLine2: fields.text({ label: "Opening animation: big word revealed", defaultValue: "AKWAABA" }),
+        showManifesto: fields.checkbox({ label: "Show the Story manifesto (like Joshua's)", defaultValue: true }),
+        manifestoWord: fields.text({ label: "Manifesto: giant faded background word", defaultValue: "PROCESS" }),
+        manifestoLines: fields.array(fields.text({ label: "Line" }), { label: "Manifesto: big statement lines", itemLabel: (p) => p.value || "Line" }),
+        manifestoNote: fields.text({ label: "Manifesto: short paragraph under it", multiline: true }),
+        showSocialIcons: fields.checkbox({ label: "Show social icons under the headline", defaultValue: true }),
+        linkPreviews: fields.checkbox({ label: "Show a website preview when hovering over project links", defaultValue: true }),
+        supportEnabled: fields.checkbox({ label: "Show the Support page", description: "Off by default. Admissions readers don't need it; turn it on if you want people to support your work.", defaultValue: false }),
+        supportLink: fields.url({ label: "Paystack payment page link", description: "Make a free payment page on paystack.com (Payment Pages), then paste its link here. No keys needed." }),
+        supportText: fields.text({ label: "Support page message", multiline: true, defaultValue: "If my work helps you or someone you know, you can support it here. Every cedi goes into building tools for smallholder farmers." }),
+        showGuestbook: fields.checkbox({ label: "Show the Guestbook (like Joshua's)", description: "Visitors' notes come to your email; only notes you add under Visitors > Guestbook appear.", defaultValue: true }),
       },
     }),
     education: singleton({
@@ -172,6 +188,7 @@ export default config({
         summary: fields.text({ label: "One-line summary", description: "What it is and who it helps, in one sentence (under 200 characters).", multiline: true, validation: { length: { max: 220 } } }),
         coverAlt: fields.text({ label: "Describe the cover image (for screen readers)" }),
         cover: fields.image({ label: "Cover image", description: "Leave empty and add a Website link: a live screenshot of the site is used automatically.", directory: "public/images/projects", publicPath: "/images/projects/" }),
+        youtube: fields.url({ label: "YouTube video link (optional)", description: "A demo or explainer video. Shown as a player on the project page, like on Joshua's site." }),
         video: fields.file({ label: "Demo video (optional, .mp4, plays instead of the cover)", directory: "public/videos", publicPath: "/videos/" }),
         gallery: fields.array(
           fields.object({
@@ -194,7 +211,23 @@ export default config({
           }
         ),
         tags: fields.array(fields.text({ label: "Tag" }), { label: "Tags", itemLabel: (p) => p.value || "Tag" }),
-        website: fields.url({ label: "Website link (optional)" }),
+        website: fields.url({ label: "Website link (optional)", description: "e.g. the MERAABA website. With no cover image, a live screenshot of it is used automatically." }),
+        showSiteLive: fields.checkbox({
+          label: "Show the website live on the project page",
+          description: "Visitors can scroll the real website inside a browser frame. If the site blocks this, a screenshot is shown instead.",
+          defaultValue: true,
+        }),
+        screenshots: fields.array(
+          fields.object({
+            image: fields.image({ label: "App screenshot", description: "A phone screenshot (tall image).", directory: "public/images/projects", publicPath: "/images/projects/" }),
+            caption: fields.text({ label: "What this screen does", description: "e.g. Picture-only crop menu: no reading needed" }),
+          }),
+          {
+            label: "App screenshots (shown in phone frames)",
+            description: "For apps you can't publish: 3 to 6 key screens, in the order a user sees them.",
+            itemLabel: (p) => p.fields.caption.value || "Screenshot",
+          }
+        ),
         source: fields.url({ label: "Source code link (optional)" }),
         problem: fields.text({ label: "The problem", multiline: true }),
         whatIDid: fields.text({ label: "What I did", multiline: true }),
@@ -267,6 +300,20 @@ export default config({
         happened: fields.text({ label: "What happened (including what went wrong)", multiline: true }),
         next: fields.text({ label: "What I'll do next", multiline: true }),
         image: fields.image({ label: "Photo (optional)", directory: "public/images/log", publicPath: "/images/log/" }),
+        published,
+      },
+    }),
+    guestbook: collection({
+      label: "Guestbook (approved notes)",
+      slugField: "name",
+      path: "content/guestbook/*",
+      format: { data: "yaml" },
+      columns: ["name", "date"],
+      schema: {
+        name: fields.slug({ name: { label: "Their name" } }),
+        from: fields.text({ label: "Who they are / where from", description: "e.g. Farmer, Kpongu or Classmate at PRESEC" }),
+        note: fields.text({ label: "Their note", description: "Copy it from the email. You can shorten it, but don't change its meaning.", multiline: true, validation: { length: { max: 400 } } }),
+        date: fields.date({ label: "Date" }),
         published,
       },
     }),

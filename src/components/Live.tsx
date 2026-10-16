@@ -108,3 +108,46 @@ export function ProcessTimeline({ steps, look }: { steps: { date: string; title:
     </section>
   );
 }
+
+// Joshua's Story block: a giant faded word behind a short, bold statement.
+export function ManifestoSection({ word, lines, note, look }: { word: string; lines: string[]; note: string; look: Look }) {
+  if (lines.length === 0 && !note) return null;
+  const s = styles[look];
+  return (
+    <section className={`relative overflow-hidden ${s.section}`}>
+      <span aria-hidden className="pointer-events-none absolute -top-2 left-0 select-none whitespace-nowrap font-display text-[clamp(80px,16vw,220px)] font-black leading-none opacity-[0.05]">
+        {word}
+      </span>
+      <div className="relative grid gap-8 pt-10 md:grid-cols-[1.2fr_1fr] md:items-end">
+        {lines.length > 0 && (
+          <h2 className={`${s.h2} !text-[clamp(36px,5vw,64px)] !leading-[1.02]`}>
+            {lines.map((l, i) => (
+              <span key={`${l}-${i}`} className="block">{l}</span>
+            ))}
+          </h2>
+        )}
+        {note && <p className={`whitespace-pre-line text-lg font-bold ${s.text}`}>{note}</p>}
+      </div>
+    </section>
+  );
+}
+
+// A project's YouTube video as a player (like the embeds on Joshua's work cards).
+export function YouTubeEmbed({ url, title }: { url: string; title: string }) {
+  const m = url.match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([\w-]{11})/);
+  if (!m) return null;
+  return (
+    <section className="mt-14">
+      <div className="aspect-video w-full overflow-hidden rounded-lg bg-black">
+        <iframe
+          src={`https://www.youtube-nocookie.com/embed/${m[1]}`}
+          title={`${title} video`}
+          loading="lazy"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+          allowFullScreen
+          className="h-full w-full"
+        />
+      </div>
+    </section>
+  );
+}

@@ -8,3 +8,12 @@ showHonors: true
 showCertificates: true
 showMoments: true
 showStrengths: true
+manifestoWord: PROCESS
+manifestoLines:
+  - Learn from the soil.
+  - Build for the field.
+  - Show the process.
+manifestoNote: >-
+  Most of what I build fails the first time. A sensor eaten by termites, a
+  reset that wiped a phone. I keep a record of all of it, because that is
+  where the real learning is.

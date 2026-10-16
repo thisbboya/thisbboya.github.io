@@ -1,10 +1,13 @@
+import { Guestbook } from "@/components/Guestbook";
+import { getGuestbook } from "@/data/content";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getProfile, getProjects, getExperience, getAwards, getMoments, getEducation, getCertificates } from "@/data/content";
 import { EducationSection, CertificatesSection, GallerySection, levelName } from "@/components/Evidence";
 import { Reveal } from "@/components/Reveal";
 import { pickFlagship, glance, caseSteps } from "@/lib/admissions";
-import { NowSection, LogSection, SkillGroups, ProcessTimeline } from "@/components/Live";
+import { NowSection, LogSection, SkillGroups, ProcessTimeline, ManifestoSection } from "@/components/Live";
+import { getSettings as getSiteSettings } from "@/data/content";
 import { getLog } from "@/data/content";
 
 export const revalidate = 86400;
@@ -19,6 +22,8 @@ export default async function QuietHome() {
   const [profile, projects, experience, awards, moments, education, certificates] = await Promise.all([getProfile(), getProjects(), getExperience(), getAwards(), getMoments(), getEducation(), getCertificates()]);
   const firstName = profile.name.split(" ")[0];
   const log = await getLog(4);
+  const guestNotes = await getGuestbook();
+  const site = await getSiteSettings();
   const flagship = pickFlagship(projects);
   const facts = glance(profile, flagship);
   const steps = flagship ? caseSteps(flagship) : [];
@@ -172,6 +177,7 @@ export default async function QuietHome() {
         </Reveal>
       </section>
 
+      {site.showManifesto && <ManifestoSection word={site.manifestoWord} lines={site.manifestoLines} note={site.manifestoNote} look="quiet" />}
       <EducationSection education={education} look="quiet" />
       <CertificatesSection certificates={certificates} look="quiet" />
 
@@ -204,6 +210,8 @@ export default async function QuietHome() {
           </div>
         </Reveal>
       </section>
+
+      <Guestbook notes={guestNotes} look="quiet" site="Quiet site" />
 
       {/* Contact */}
       <section id="contact" className="mx-auto max-w-[880px] scroll-mt-8 px-6 py-16 text-center md:px-8">

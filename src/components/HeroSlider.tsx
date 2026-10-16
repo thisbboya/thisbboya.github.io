@@ -8,7 +8,7 @@ export type Slide = { title: [string, string, string]; text: string; image?: str
 
 const AUTO_MS = 5000;
 
-export function HeroSlider({ slides, photo, video, name, est }: { slides: Slide[]; photo?: string; video?: string; name?: string; est?: number }) {
+export function HeroSlider({ slides, photo, video, name, est, socials = [] }: { slides: Slide[]; photo?: string; video?: string; name?: string; est?: number; socials?: { label: string; href: string }[] }) {
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
   const [reduce, setReduce] = useState(false);
@@ -40,7 +40,7 @@ export function HeroSlider({ slides, photo, video, name, est }: { slides: Slide[
         {video && (
           <video src={video} autoPlay muted loop playsInline aria-hidden className="h-24 w-24 -scale-x-100 object-contain" />
         )}
-        <a href="/contact" className="rounded-full border-2 border-ink bg-card px-5 py-3 font-bold no-underline shadow-hard-orange">
+        <a href="#guestbook" className="rounded-full border-2 border-ink bg-card px-5 py-3 font-bold no-underline shadow-hard-orange">
           say hi :)
         </a>
       </div>
@@ -111,6 +111,24 @@ export function HeroSlider({ slides, photo, video, name, est }: { slides: Slide[
         )}
         {slides[index]?.credit && (
           <p className="absolute right-3 top-2 z-10 text-[10px] text-white/60">{slides[index].credit}</p>
+        )}
+
+        {socials.length > 0 && (
+          <div className="relative flex gap-2 px-8 pb-4 md:px-20">
+            {socials.map((sc) => (
+              <a
+                key={sc.label}
+                href={sc.href}
+                target="_blank"
+                rel="noreferrer"
+                aria-label={sc.label}
+                title={sc.label}
+                className="flex h-11 w-11 items-center justify-center border-2 border-ink bg-card text-xs font-black text-ink transition-transform hover:-translate-y-0.5"
+              >
+                {sc.label === "LinkedIn" ? "in" : sc.label === "GitHub" ? "GH" : sc.label === "Instagram" ? "IG" : "X"}
+              </a>
+            ))}
+          </div>
         )}
 
         {count > 1 && (

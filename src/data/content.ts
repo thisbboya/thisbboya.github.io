@@ -17,6 +17,19 @@ export async function getSettings() {
     showCertificates: s?.showCertificates ?? true,
     showMoments: s?.showMoments ?? true,
     showStrengths: s?.showStrengths ?? true,
+    showGuestbook: s?.showGuestbook ?? true,
+    showIntro: s?.showIntro ?? true,
+    introLine1: s?.introLine1 || "BUILDING FOR FARMERS...",
+    introLine2: s?.introLine2 || "AKWAABA",
+    showManifesto: s?.showManifesto ?? true,
+    manifestoWord: s?.manifestoWord || "PROCESS",
+    manifestoLines: [...(s?.manifestoLines ?? [])].filter(Boolean),
+    manifestoNote: s?.manifestoNote || "",
+    showSocialIcons: s?.showSocialIcons ?? true,
+    linkPreviews: s?.linkPreviews ?? true,
+    supportEnabled: s?.supportEnabled ?? false,
+    supportLink: s?.supportLink || "",
+    supportText: s?.supportText || "",
   };
 }
 
@@ -69,6 +82,10 @@ export type Project = {
   video?: string;
   gallery: { image: string; caption: string }[];
   process: { date: string; title: string; note: string; image?: string }[];
+  screenshots: { image: string; caption: string }[];
+  youtube?: string;
+  showSiteLive: boolean;
+  siteShot?: string;
 };
 
 export type LogEntry = { slug: string; title: string; date: string; project?: string; tried: string; happened: string; next: string; image?: string };
@@ -116,7 +133,7 @@ export async function getProfile() {
     age: ageFrom(p.birthYear, p.birthdayMonth, p.birthdayDay),
     footerNote: p.footerNote,
     resumeUrl: p.resume ?? "/resume.pdf",
-    socials: { github: p.github ?? "", linkedin: p.linkedin ?? "" },
+    socials: { github: p.github ?? "", linkedin: p.linkedin ?? "", instagram: p.instagram ?? "", x: p.x ?? "" },
     skills: p.skills,
     skillGroups: p.skillGroups.map((g) => ({ group: g.group, items: [...g.items] })),
     now: [...p.now],
@@ -189,6 +206,10 @@ export async function getProjects(): Promise<Project[]> {
       autoPreview: false,
       video: e.video ?? undefined,
       gallery: e.gallery.filter((g) => g.image).map((g) => ({ image: g.image as string, caption: g.caption })),
+      screenshots: e.screenshots.filter((x) => x.image).map((x) => ({ image: x.image as string, caption: x.caption })),
+      showSiteLive: e.showSiteLive,
+      youtube: e.youtube || undefined,
+      siteShot: undefined as string | undefined,
       process: e.process.map((x) => ({ date: x.date, title: x.title, note: x.note, image: x.image ?? undefined })).filter((x) => x.title || x.note || x.image),
     };
   });
@@ -196,9 +217,10 @@ export async function getProjects(): Promise<Project[]> {
   const cleaned = (await clean(list)).filter((p) => p.title);
   return Promise.all(
     cleaned.map(async (p) => {
-      if (p.cover || !p.website) return p;
+      if (!p.website) return p;
       const shot = await sitePreview(p.website);
-      return shot ? { ...p, cover: shot, autoPreview: true } : p;
+      if (!shot) return p;
+      return p.cover ? { ...p, siteShot: shot } : { ...p, cover: shot, autoPreview: true, siteShot: shot };
     })
   );
 }
@@ -283,4 +305,15 @@ export async function getLog(limit?: number): Promise<LogEntry[]> {
     }));
   const cleaned = (await clean(list)).filter((x) => x.title);
   return limit ? cleaned.slice(0, limit) : cleaned;
+}
+
+export type GuestNote = { name: string; from: string; note: string; date: string };
+export async function getGuestbook(): Promise<GuestNote[] | null> {
+  if (!(await getSettings()).showGuestbook) return null;
+  const all = await reader.collections.guestbook.all();
+  const list = all
+    .filter(({ entry: e }) => e.published && e.note)
+    .sort((a, b) => String(b.entry.date ?? "").localeCompare(String(a.entry.date ?? "")))
+    .map(({ entry: e }) => ({ name: e.name, from: e.from, note: e.note, date: e.date ? String(e.date) : "" }));
+  return (await clean(list)).filter((x) => x.name && x.note);
 }

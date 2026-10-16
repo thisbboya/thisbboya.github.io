@@ -1,8 +1,10 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { getProjects } from "@/data/content";
-import { ProcessTimeline } from "@/components/Live";
+import { getProjects, getSettings } from "@/data/content";
+import { LinkPreview } from "@/components/LinkPreview";
+import { ProcessTimeline, YouTubeEmbed } from "@/components/Live";
+import { SiteFrame, PhoneScreens } from "@/components/Showcase";
 
 export async function generateStaticParams() {
   const projects = await getProjects();
@@ -28,6 +30,7 @@ export default async function QuietProject({ params }: { params: Promise<{ slug:
   const index = projects.findIndex((p) => p.slug === slug);
   if (index === -1) notFound();
   const project = projects[index];
+  const previews = (await getSettings()).linkPreviews;
   const next = projects[(index + 1) % projects.length];
 
   return (
@@ -62,6 +65,9 @@ export default async function QuietProject({ params }: { params: Promise<{ slug:
         </div>
       )}
 
+      {project.website && project.showSiteLive && <SiteFrame url={project.website} shot={project.siteShot} title={project.title} look="quiet" />}
+      {project.youtube && <YouTubeEmbed url={project.youtube} title={project.title} />}
+      <PhoneScreens screens={project.screenshots} title={project.title} look="quiet" />
       <ProcessTimeline steps={project.process} look="quiet" />
 
       {project.gallery.length > 0 && (
@@ -78,7 +84,7 @@ export default async function QuietProject({ params }: { params: Promise<{ slug:
 
       <div className="mt-10 flex flex-wrap gap-3">
         {project.website && (
-          <a href={project.website} target="_blank" rel="noreferrer" className="rounded-full !bg-[var(--q-ink)] px-6 py-3.5 font-bold !text-[var(--q-bg)]">Visit website ↗</a>
+          (previews ? <LinkPreview href={project.website} className="rounded-full !bg-[var(--q-ink)] px-6 py-3.5 font-bold !text-[var(--q-bg)]">Visit website ↗</LinkPreview> : <a href={project.website} target="_blank" rel="noreferrer" className="rounded-full !bg-[var(--q-ink)] px-6 py-3.5 font-bold !text-[var(--q-bg)]">Visit website ↗</a>)
         )}
         {project.source && (
           <a href={project.source} target="_blank" rel="noreferrer" className="rounded-full border border-[var(--q-line)] px-6 py-3.5 font-bold">View source ↗</a>

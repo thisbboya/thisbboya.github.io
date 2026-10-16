@@ -1,3 +1,5 @@
+import { Guestbook } from "@/components/Guestbook";
+import { getGuestbook } from "@/data/content";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getProfile, getProjects, getExperience, getAwards, getMoments, getEducation, getCertificates } from "@/data/content";
@@ -5,7 +7,8 @@ import { EducationSection, CertificatesSection, GallerySection, levelName } from
 import { Reveal } from "@/components/Reveal";
 import { CopyEmail } from "@/components/CopyEmail";
 import { pickFlagship, glance, caseSteps } from "@/lib/admissions";
-import { NowSection, LogSection, SkillGroups, ProcessTimeline } from "@/components/Live";
+import { NowSection, LogSection, SkillGroups, ProcessTimeline, ManifestoSection } from "@/components/Live";
+import { getSettings as getSiteSettings } from "@/data/content";
 import { getLog } from "@/data/content";
 
 export const revalidate = 86400;
@@ -22,6 +25,8 @@ const tints = [
 export default async function AkwaabaHome() {
   const [profile, projects, experience, awards, moments, education, certificates] = await Promise.all([getProfile(), getProjects(), getExperience(), getAwards(), getMoments(), getEducation(), getCertificates()]);
   const log = await getLog(4);
+  const guestNotes = await getGuestbook();
+  const site = await getSiteSettings();
   const flagship = pickFlagship(projects);
   const facts = glance(profile, flagship);
   const steps = flagship ? caseSteps(flagship) : [];
@@ -233,6 +238,7 @@ export default async function AkwaabaHome() {
 
         <GallerySection moments={moments} look="akwaaba" />
 
+        {site.showManifesto && <ManifestoSection word={site.manifestoWord} lines={site.manifestoLines} note={site.manifestoNote} look="akwaaba" />}
         <EducationSection education={education} look="akwaaba" />
         <CertificatesSection certificates={certificates} look="akwaaba" />
 
@@ -253,6 +259,8 @@ export default async function AkwaabaHome() {
             </div>
           </Reveal>
         </section>
+
+        <Guestbook notes={guestNotes} look="akwaaba" site="Akwaaba site" />
 
         {/* Contact */}
         <section id="contact" className="mx-auto mt-10 max-w-[1240px] scroll-mt-6 px-6 md:px-8">

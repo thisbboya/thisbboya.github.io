@@ -1,8 +1,10 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { getProjects } from "@/data/content";
-import { ProcessTimeline } from "@/components/Live";
+import { getProjects, getSettings } from "@/data/content";
+import { LinkPreview } from "@/components/LinkPreview";
+import { ProcessTimeline, YouTubeEmbed } from "@/components/Live";
+import { SiteFrame, PhoneScreens } from "@/components/Showcase";
 
 export async function generateStaticParams() {
   const projects = await getProjects();
@@ -29,6 +31,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
   const index = projects.findIndex((p) => p.slug === slug);
   if (index === -1) notFound();
   const project = projects[index];
+  const previews = (await getSettings()).linkPreviews;
   const next = projects[(index + 1) % projects.length];
 
   return (
@@ -68,6 +71,9 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
           </div>
         )}
 
+      {project.website && project.showSiteLive && <SiteFrame url={project.website} shot={project.siteShot} title={project.title} look="loud" />}
+      {project.youtube && <YouTubeEmbed url={project.youtube} title={project.title} />}
+      <PhoneScreens screens={project.screenshots} title={project.title} look="loud" />
       <ProcessTimeline steps={project.process} look="loud" />
 
         {project.gallery.length > 0 && (
@@ -87,7 +93,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
 
         <div className="mt-12 flex flex-wrap gap-3">
           {project.website && (
-            <a href={project.website} target="_blank" rel="noreferrer" className="border-2 border-ink bg-ink px-6 py-3 font-bold text-bg no-underline">VISIT WEBSITE →</a>
+            (previews ? <LinkPreview href={project.website} className="border-2 border-ink bg-ink px-6 py-3 font-bold text-bg no-underline">VISIT WEBSITE →</LinkPreview> : <a href={project.website} target="_blank" rel="noreferrer" className="border-2 border-ink bg-ink px-6 py-3 font-bold text-bg no-underline">VISIT WEBSITE →</a>)
           )}
           {project.source && (
             <a href={project.source} target="_blank" rel="noreferrer" className="border-2 border-ink px-6 py-3 font-bold no-underline">VIEW SOURCE →</a>

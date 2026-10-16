@@ -1,3 +1,5 @@
+import { Guestbook } from "@/components/Guestbook";
+import { getGuestbook } from "@/data/content";
 import { getProfile, getProjects, getExperience, getAwards, getHeroSlides, getMoments, getEducation, getCertificates } from "@/data/content";
 import { EducationSection, CertificatesSection, levelName } from "@/components/Evidence";
 import { Reveal } from "@/components/Reveal";
@@ -10,7 +12,8 @@ import { OccasionBanner } from "@/components/OccasionBanner";
 import Link from "next/link";
 import { HeroSlider } from "@/components/HeroSlider";
 import { pickFlagship, glance, caseSteps } from "@/lib/admissions";
-import { NowSection, LogSection, SkillGroups, ProcessTimeline } from "@/components/Live";
+import { NowSection, LogSection, SkillGroups, ProcessTimeline, ManifestoSection } from "@/components/Live";
+import { getSettings as getSiteSettings } from "@/data/content";
 import { getLog } from "@/data/content";
 
 const nav = [
@@ -40,6 +43,8 @@ export default async function Home() {
   const fill = (t: string) => t.replaceAll("{age}", profile.age ? String(profile.age) : "");
   const slides = heroSlides.map((s) => ({ ...s, title: s.title.map(fill) as [string, string, string], text: fill(s.text) }));
   const log = await getLog(4);
+  const guestNotes = await getGuestbook();
+  const site = await getSiteSettings();
   const flagship = pickFlagship(projects);
   const facts = glance(profile, flagship);
   const steps = flagship ? caseSteps(flagship) : [];
@@ -72,7 +77,14 @@ export default async function Home() {
       </header>
 
       <main>
-        <HeroSlider slides={slides} photo={profile.photo} video={profile.introVideo} name={profile.name} est={profile.birthYear} />
+        <HeroSlider
+          slides={slides}
+          photo={profile.photo}
+          video={profile.introVideo}
+          name={profile.name}
+          est={profile.birthYear}
+          socials={site.showSocialIcons ? ([["LinkedIn", profile.socials.linkedin], ["GitHub", profile.socials.github], ["Instagram", profile.socials.instagram], ["X", profile.socials.x]] as const).filter(([, h]) => h).map(([label, href]) => ({ label, href })) : []}
+        />
 
         <section id="glance" className="mx-auto max-w-[1280px] scroll-mt-6 px-6 py-12 md:px-8">
           <Reveal>
@@ -244,6 +256,7 @@ export default async function Home() {
           </section>
         )}
 
+        {site.showManifesto && <ManifestoSection word={site.manifestoWord} lines={site.manifestoLines} note={site.manifestoNote} look="loud" />}
         <EducationSection education={education} look="loud" />
         <CertificatesSection certificates={certificates} look="loud" />
 
@@ -267,6 +280,8 @@ export default async function Home() {
           </div>
           </Reveal>
         </section>
+
+        <Guestbook notes={guestNotes} look="loud" site="main site" />
 
         <section id="contact" className="mx-auto max-w-[1280px] scroll-mt-6 px-6 pb-24 pt-6 md:px-8">
           <div className="flex flex-wrap items-center justify-between gap-6 border-2 border-ink bg-orange px-8 py-14 text-on-orange shadow-hard-ink md:px-10">
