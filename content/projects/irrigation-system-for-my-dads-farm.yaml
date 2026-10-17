@@ -5,6 +5,7 @@ featured: true
 flagship: false
 category: Hardware.Agricuture
 dates: 2024-Present
+coverAlt: KiCad
 gallery:
   - image: /images/projects/irrigation-system-for-my-dads-farm/gallery/0/image.png
 process: []
