@@ -22,5 +22,5 @@ manifestoNote: >-
   real learning is.
 showSocialIcons: true
 linkPreviews: true
-supportEnabled: false
+supportEnabled: true
 showGuestbook: false
