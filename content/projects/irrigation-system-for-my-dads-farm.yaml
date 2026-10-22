@@ -9,7 +9,10 @@ coverAlt: 'The pcb created using KiCad '
 cover: /images/projects/irrigation-system-for-my-dads-farm/cover.png
 gallery:
   - image: /images/projects/irrigation-system-for-my-dads-farm/gallery/0/image.png
-process: []
+process:
+  - image: /images/projects/irrigation-system-for-my-dads-farm/process/0/image.jpg
+  - image: /images/projects/irrigation-system-for-my-dads-farm/process/1/image.jpg
+  - image: /images/projects/irrigation-system-for-my-dads-farm/process/2/image.png
 tags: []
 showSiteLive: true
 screenshots: []
