@@ -23,4 +23,5 @@ manifestoNote: >-
 showSocialIcons: true
 linkPreviews: true
 supportEnabled: true
-showGuestbook: false
+supportText: Every amount goes a long way
+showGuestbook: true
