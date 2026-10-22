@@ -24,4 +24,4 @@ showSocialIcons: true
 linkPreviews: true
 supportEnabled: true
 supportText: Every amount goes a long way
-showGuestbook: true
+showGuestbook: false
