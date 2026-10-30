@@ -5,7 +5,8 @@ featured: true
 flagship: false
 category: Webapp.Adaptive studying
 dates: 2024- now
-summary: Adaptive and gamified study web app for young curious children
+summary: Free adaptive and gamified study web app for all
+coverAlt: Klausum homepage with discription
 gallery:
   - image: /images/projects/klausum/gallery/0/image.png
     caption: Quizzez section
