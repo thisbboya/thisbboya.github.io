@@ -1,4 +1,7 @@
-title: '[Competition or award]'
+title: ''
 order: 1
 date: '[Date]'
 result: '[What you built and the result]'
+level: school
+verified: false
+published: true
