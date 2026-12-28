@@ -3,6 +3,8 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { getProfile } from "@/data/content";
 
+export const dynamic = "force-static";
+
 // The little picture in the browser tab: your uploaded photo, cropped square.
 // Until a photo is uploaded it shows an orange "S".
 export const size = { width: 180, height: 180 };

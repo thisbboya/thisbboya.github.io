@@ -1,11 +1,12 @@
-title: Irrigation System For the farm
+title: Smart Irrigation for Our Farm
 published: true
 order: 1
 featured: true
 flagship: false
-category: Hardware.Agricuture
-dates: 2024-Present
-coverAlt: 'The pcb created using KiCad '
+category: Hardware · Agriculture
+dates: 2024 – now
+summary: An ESP32 controller that waters our plots only when the soil gets dry.
+coverAlt: The circuit board I designed in KiCad
 gallery:
   - image: /images/projects/irrigation-system-for-my-dads-farm/gallery/0/image.png
   - {}

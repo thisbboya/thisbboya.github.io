@@ -3,13 +3,13 @@ published: true
 order: 1
 featured: true
 flagship: false
-category: Webapp.Adaptive studying
+category: Web app · Studying
 dates: 2024- now
-summary: Free adaptive and gamified study web app for all
-coverAlt: Klausum homepage with discription
+summary: A free study site that adapts to each student and turns revision into a game.
+coverAlt: The Klausum homepage
 gallery:
   - image: /images/projects/klausum/gallery/0/image.png
-    caption: Quizzez section
+    caption: The quiz section
 process: []
 tags:
   - CSS

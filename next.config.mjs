@@ -2,14 +2,14 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = path.dirname(fileURLToPath(import.meta.url));
+// The live site is plain files on GitHub Pages. The editor (/keystatic) only runs on this computer.
+const staticSite = process.env.STATIC_EXPORT === "1";
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   turbopack: { root },
-  // Keystatic's GitHub sign-in runs the local editor on 127.0.0.1
   allowedDevOrigins: ["127.0.0.1"],
-  // Server-rendered pages (like the editor) read the content files at request time.
-  outputFileTracingIncludes: { "/**": ["./content/**/*"] },
+  ...(staticSite ? { output: "export", trailingSlash: true, images: { unoptimized: true } } : {}),
 };
 
 export default nextConfig;

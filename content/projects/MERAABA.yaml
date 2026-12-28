@@ -21,12 +21,9 @@ problem: >-
   Most farming advice in Ghana is written down. Many farmers can't read it, and
   many have no mobile data.
 whatIDid: >-
-  [What you built: pictures instead of words, a Ghanaian voice, short videos,
-  works offline. How you tested it.]
-result: '[What changed: how many farmers tried it, what they said, one real story.]'
-learned: '[One honest lesson.]'
-failedFirst: '[Your first try and why it did not work.]'
+  I built a phone app that uses pictures instead of words, speaks in a Ghanaian
+  voice and has short video lessons. Everything is stored on the phone, so it
+  works without data. I recorded Waali farm sentences so it can talk to farmers
+  in their own language.
+learned: Farmers trust what they can see and hear. Every screen I took words off got easier for them to use.
 tech: Expo, React Native, data stored on the phone so it works offline
-metric: '[N] farmers tested it'
-quote: '[A short quote from a farmer who used it.]'
-quoteBy: '[Farmer, town]'

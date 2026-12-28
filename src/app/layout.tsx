@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { Archivo, DM_Sans } from "next/font/google";
-import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
 import { getProfile, getSettings } from "@/data/content";
 import { siteUrl } from "@/lib/site";
@@ -37,7 +36,6 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
       <body className="min-h-screen antialiased">
         {settings?.showIntro && <IntroLoader line1={settings.introLine1} line2={settings.introLine2} />}
         {children}
-        <Analytics />
       </body>
     </html>
   );
