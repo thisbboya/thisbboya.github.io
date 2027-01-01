@@ -3,7 +3,6 @@ slides:
     line2: '& BUILDING'
     line3: IN PUBLIC
     text: Little by little the bird builds its nest
-    image: /images/hero/slides/0/image.jpg
   - line1: 'MORESUMBO:'
     line2: A FARM APP
     line3: NO READING
@@ -15,6 +14,8 @@ slides:
   - line1: I BUILD FOR
     line2: PEOPLE WHO
     line3: GET LEFT OUT
-    text: Farmers who can't read, kids sharing one laptop, students without a tutor. I build for them first.
+    text: >-
+      Farmers who can't read, kids sharing one laptop, students without a tutor.
+      I build for them first.
     image: /images/hero/slides/2/image.jpg
     credit: 'Photo: MDK-MUSO, CC BY-SA 4.0, Wikimedia Commons'
