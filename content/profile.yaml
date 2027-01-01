@@ -7,19 +7,21 @@ akwaabaHeadline:
   highlight: the internet
   line4: forgot.
 quietHeadline: Student builder from Ghana.
-intro: A running record of what I build, what breaks, and what I learn from farm work in the Upper West.
+intro: >-
+  A running record of what I build, what breaks, and what I learn from farm work
+  in the Upper West.
 about: >-
   I grew up between Accra and my family's maize and groundnut farm in Kpongu,
   near Wa. Most of what I build starts with a problem I saw on that farm or with
   the farmers around it. I like making things that still work when there is no
   data, no reading and no money to spare. In ten years I want farmers in the
-  north to be using tools made in their own language, and I want some of them
-  to be mine.
+  north to be using tools made in their own language, and I want some of them to
+  be mine.
 origin: >-
   It started on the PRESEC robotics and renewable energy team, wiring Arduinos
-  and drawing parts in CAD. Then I went home for a gap year, worked our farm, and
-  saw how much of the advice farmers get is written in English. That is where
-  MERAABA came from.
+  and drawing parts in CAD. Then I went home for a gap year, worked our farm,
+  and saw how much of the advice farmers get is written in English. That is
+  where MERAABA came from.
 strengths:
   - label: Builder mindset
     desc: I start with what I have and get a working version out, then fix it.
@@ -28,9 +30,12 @@ strengths:
   - label: Fast learner
     desc: I taught myself GIS, KiCad and app building mostly from free courses.
   - label: Teaching
-    desc: I like explaining things, from physics past questions to typing for first-time computer users.
+    desc: >-
+      I like explaining things, from physics past questions to typing for
+      first-time computer users.
 email: sadickabbeyquaye@gmail.com
 github: https://github.com/thisbboya
+linkedin: https://www.linkedin.com/in/sadick-abbey-quaye
 skills:
   - React
   - Expo
@@ -38,6 +43,7 @@ skills:
   - Design
   - Arduino
   - GIS
+  - ESP32
 skillGroups:
   - group: Technical
     items:
